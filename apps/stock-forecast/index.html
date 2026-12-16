@@ -46,8 +46,8 @@ mark{background:none;font-weight:700}mark.p{color:var(--green)}mark.n{color:var(
     <div id="csvOpts" hidden><label class="lb">CSV file (Yahoo Finance or NSE export)</label><input type="file" class="in" id="file" accept=".csv"></div>
     <p class="muted small" id="dinfo" style="margin-top:8px"></p></div>
    <div class="panel fade" style="--d:.1s"><h3><i class="fa-solid fa-brain"></i> 2. LSTM model</h3>
-    <div class="grid g2" style="gap:10px"><div><label class="lb">Window (days)</label><input class="in" type="number" id="win" value="20" min="5" max="60"></div><div><label class="lb">Epochs</label><input class="in" type="number" id="ep" value="25" min="1" max="200"></div><div><label class="lb">LSTM units</label><input class="in" type="number" id="units" value="32" min="4" max="128"></div><div><label class="lb">Forecast days</label><input class="in" type="number" id="hz" value="15" min="1" max="60"></div></div>
-    <button class="btn pri" id="train" style="width:100%;margin-top:14px"><i class="fa-solid fa-play"></i> Train and evaluate</button><div class="prog"><i id="pb"></i></div><p class="muted small" id="tinfo" style="margin-top:6px">80 percent of the series trains the models, 20 percent tests them.</p></div>
+    <div class="grid g2" style="gap:10px"><div><label class="lb">Window (days)</label><input class="in" type="number" id="win" value="20" min="5" max="60"></div><div><label class="lb">Epochs</label><input class="in" type="number" id="ep" value="8" min="1" max="100"></div><div><label class="lb">LSTM units</label><input class="in" type="number" id="units" value="32" min="4" max="128"></div><div><label class="lb">Forecast days</label><input class="in" type="number" id="hz" value="15" min="1" max="60"></div></div>
+    <button class="btn pri" id="train" style="width:100%;margin-top:14px"><i class="fa-solid fa-play"></i> Train and evaluate</button><div class="prog"><i id="pb"></i></div><p class="muted small" id="tinfo" style="margin-top:6px">80 percent of the series trains the models, 20 percent tests them. Training takes about a minute.</p></div>
    <div class="panel fade" style="--d:.15s"><h3><i class="fa-solid fa-newspaper"></i> 3. Headline sentiment</h3>
     <textarea class="in" id="news" rows="5">Company reports record quarterly profit and strong growth outlook
 Analysts upgrade the stock after robust demand
@@ -88,7 +88,7 @@ $('train').onclick=async function(){if(!window.tf){DR.toast('TensorFlow.js did n
  var lr=ols(Xtr,Ytr),lrP=Xte.map(function(x){return inv(lr(x))});
  var model=tf.sequential();model.add(tf.layers.lstm({units:U,inputShape:[w,1]}));model.add(tf.layers.dense({units:1}));model.compile({optimizer:tf.train.adam(.01),loss:'meanSquaredError'});
  var xs=tf.tensor3d(Xtr.map(function(r){return r.map(function(v){return[v]})})),ys=tf.tensor2d(Ytr,[Ytr.length,1]);
- await model.fit(xs,ys,{epochs:E,batchSize:32,shuffle:true,validationSplit:.1,callbacks:{onEpochEnd:function(ep,l){$('pb').style.width=((ep+1)/E*100)+'%';$('tinfo').textContent='Epoch '+(ep+1)+'/'+E+': loss '+l.loss.toExponential(2)+', val loss '+(l.val_loss!=null?l.val_loss.toExponential(2):'-');return tf.nextFrame()}}});
+ await model.fit(xs,ys,{epochs:E,batchSize:64,shuffle:true,validationSplit:.1,callbacks:{onEpochEnd:function(ep,l){$('pb').style.width=((ep+1)/E*100)+'%';$('tinfo').textContent='Epoch '+(ep+1)+'/'+E+': loss '+l.loss.toExponential(2)+', val loss '+(l.val_loss!=null?l.val_loss.toExponential(2):'-');return tf.nextFrame()}}});
  var te=tf.tensor3d(Xte.map(function(r){return r.map(function(v){return[v]})})),lsP=Array.from(model.predict(te).dataSync()).map(inv);
  var actual=Yte.map(inv),naive=Xte.map(function(x){return inv(x[x.length-1])});
  var hist=sc.slice(-w),fc=[];for(var h=0;h<H;h++){var t=tf.tensor3d([hist.map(function(v){return[v]})]),v=model.predict(t).dataSync()[0];t.dispose();fc.push(inv(v));hist=hist.slice(1).concat([v])}
