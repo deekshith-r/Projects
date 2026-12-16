@@ -174,16 +174,48 @@ html[data-theme="light"] .hero:after{background:linear-gradient(180deg,transpare
  .pub-in,.cta{padding:28px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.js .reveal{opacity:1;translate:none}.hero h1 .w{opacity:1;transform:none}.step{opacity:1}}
+
+/* hero: text and a 3D ring of featured projects */
+.hero-split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:center}
+.ring3d{position:relative;height:420px;perspective:1100px;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.ring3d-spin{position:absolute;left:50%;top:44%;width:176px;height:224px;margin:-112px 0 0 -88px;transform-style:preserve-3d;transform:rotateX(-9deg) rotateY(var(--ry,0deg));cursor:grab}
+.ring3d.drag .ring3d-spin{cursor:grabbing}
+.r3card{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:18px;border-radius:20px;color:#e7eef8;background:linear-gradient(165deg,rgba(23,42,82,.96),rgba(10,20,40,.97));border:1px solid rgba(129,140,248,.38);box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);transform:rotateY(calc(var(--i) * 60deg)) translateZ(200px);-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:border-color .3s,box-shadow .3s}
+.r3card:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(130deg,rgba(255,255,255,.1),transparent 40%);pointer-events:none}
+.r3card .r3ic{position:absolute;top:18px;left:18px;width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:21px;color:#fff;background:var(--grad);box-shadow:0 10px 26px rgba(99,102,241,.45)}
+.r3card small{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7dd3fc}
+.r3card b{font-family:Poppins,sans-serif;font-size:17px;line-height:1.25}
+.r3card .r3go{font-size:13px;font-weight:600;color:#a5b4fc;display:inline-flex;gap:6px;align-items:center}
+.r3card:hover{border-color:rgba(56,189,248,.8);box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 3px rgba(56,189,248,.18)}
+.ring3d-floor{position:absolute;left:50%;bottom:34px;width:300px;height:60px;margin-left:-150px;border-radius:50%;background:radial-gradient(ellipse,rgba(99,102,241,.45),transparent 70%);filter:blur(6px);pointer-events:none}
+.ring3d-hint{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:12.5px;color:var(--muted)}
+html[data-theme="light"] .r3card{background:linear-gradient(165deg,#ffffff,#eef3fb);color:#0f1b2d;border-color:rgba(79,70,229,.25);box-shadow:0 24px 50px rgba(15,23,42,.14)}
+html[data-theme="light"] .r3card small{color:#0369a1}
+html[data-theme="light"] .r3card .r3go{color:#4f46e5}
+@media(max-width:980px){.hero-split{grid-template-columns:minmax(0,1fr)}.ring3d{height:360px;margin-top:6px}}
+@media(max-width:560px){.ring3d{height:310px}.ring3d-spin{width:140px;height:186px;margin:-93px 0 0 -70px}.r3card{padding:14px;transform:rotateY(calc(var(--i) * 60deg)) translateZ(150px)}.r3card b{font-size:14.5px}.r3card .r3ic{width:42px;height:42px;font-size:17px;top:14px;left:14px}.ring3d-floor{width:220px;margin-left:-110px}}
+/* search, live count and surprise me */
+.ptools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:-14px 0 24px}
+.psearch{flex:1 1 280px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);transition:border-color .2s,box-shadow .2s}
+.psearch:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+.psearch i{color:var(--muted)}
+.psearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:500 15px Inter,sans-serif;padding:12px 0}
+.pcount{font-size:13.5px;color:var(--muted)}
+.psurp{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 14px Inter,sans-serif;cursor:pointer;transition:.25s}
+.psurp:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.pnone{color:var(--muted);padding:20px 0}
+@media(prefers-reduced-motion:reduce){.r3card{transition:none}}
 </style>
+<link rel="stylesheet" href="/assets/dr-ui.css">
 <script>try{var t=localStorage.getItem('dr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add('js')</script>
 </head>
-<body>
+<body data-dr-site="projects">
 <div class="progress" id="progress"></div>
 <div class="spot" id="spot"></div>
 <header>
  <div class="wrap">
   <nav class="nav">
-   <a href="https://deekshith-r.github.io/" class="brand"><span class="logo"><img src="assets/img/avatar.png" alt="Deekshith R avatar"></span>Deekshith R</a>
+   <a href="https://deekshith-r.github.io/" class="brand"><span class="logo" data-dr-avatar="nav"><img src="assets/img/avatar.png" alt="Deekshith R avatar"></span>Deekshith R</a>
    <ul class="links" id="links">
     <li><a href="https://deekshith-r.github.io/">Home</a></li>
     <li><a href="#spotlight">Publications</a></li>
@@ -198,12 +230,12 @@ html[data-theme="light"] .hero:after{background:linear-gradient(180deg,transpare
 
 <section class="hero">
  <canvas id="field" aria-hidden="true"></canvas>
- <div class="wrap">
+ <div class="wrap hero-split"><div class="hero-text">
   <span class="kicker">Portfolio</span>
   <h1><span class="w">Research</span> <span class="w grad-text" style="animation-delay:.12s">&amp; Projects</span></h1>
   <p class="reveal">Live research demos, teaching tools built for my courses, and applications, every one of them open to try in your browser.</p>
   <div class="lead2 reveal" style="--d:.15s"><a class="p" href="#work"><i class="fa-solid fa-play"></i> Try the projects</a><a href="#spotlight"><i class="fa-solid fa-file-lines"></i> Publications</a></div>
- </div>
+ </div><div class="ring3d reveal" style="--d:.2s" aria-label="Featured projects, drag to rotate"><div class="ring3d-spin" id="ring3d"><a class="r3card" href="https://deekshith-r.github.io/Projects/apps/drone-crop-health/" style="--i:0" draggable="false"><span class="r3ic"><i class="fa-solid fa-helicopter"></i></span><small>Research</small><b>Edge AI Crop Health Drone</b><span class="r3go">Open <i class="fa-solid fa-arrow-right"></i></span></a><a class="r3card" href="https://deekshith-r.github.io/Projects/apps/visionroutex/" style="--i:1" draggable="false"><span class="r3ic"><i class="fa-solid fa-route"></i></span><small>Research</small><b>VisionRouteX Smart Mobility</b><span class="r3go">Open <i class="fa-solid fa-arrow-right"></i></span></a><a class="r3card" href="https://deekshith-r.github.io/Projects/apps/stock-forecast/" style="--i:2" draggable="false"><span class="r3ic"><i class="fa-solid fa-chart-line"></i></span><small>Research</small><b>Stock Price Forecasting Lab</b><span class="r3go">Open <i class="fa-solid fa-arrow-right"></i></span></a><a class="r3card" href="https://deekshith-r.github.io/Projects/apps/edge-ai-classifier/" style="--i:3" draggable="false"><span class="r3ic"><i class="fa-solid fa-microchip"></i></span><small>AI</small><b>Edge AI Image Classifier</b><span class="r3go">Open <i class="fa-solid fa-arrow-right"></i></span></a><a class="r3card" href="https://deekshith-r.github.io/Projects/apps/cn-lab-toolkit/" style="--i:4" draggable="false"><span class="r3ic"><i class="fa-solid fa-network-wired"></i></span><small>Teaching tool</small><b>Computer Networks Lab Toolkit</b><span class="r3go">Open <i class="fa-solid fa-arrow-right"></i></span></a><a class="r3card" href="https://deekshith-r.github.io/Projects/apps/stream-processing-dashboard/" style="--i:5" draggable="false"><span class="r3ic"><i class="fa-solid fa-bolt"></i></span><small>Teaching tool</small><b>Stream Processing Dashboard</b><span class="r3go">Open <i class="fa-solid fa-arrow-right"></i></span></a></div><div class="ring3d-floor"></div><p class="ring3d-hint"><i class="fa-solid fa-hand-pointer"></i> Drag to rotate, tap a card to open</p></div></div>
 </section>
 
 <section id="spotlight">
@@ -253,7 +285,9 @@ html[data-theme="light"] .hero:after{background:linear-gradient(180deg,transpare
   <div class="filters reveal" role="tablist">
    <button class="on" data-f="all">All</button><button data-f="research">Research</button><button data-f="teaching">Teaching tools</button><button data-f="ai">AI</button><button data-f="apps">Applications</button><button data-f="web">Web</button>
   </div>
-  <div class="grid" id="grid">
+  <div class="ptools reveal"><label class="psearch"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="pq" type="search" placeholder="Search projects by name or technology" aria-label="Search projects" autocomplete="off"></label><span class="pcount" id="pcount" aria-live="polite"></span><button class="psurp" id="psurp" type="button"><i class="fa-solid fa-shuffle" aria-hidden="true"></i> Surprise me</button></div>
+   <p class="pnone" id="pnone" hidden>No projects match your search. Try another word, or choose "All".</p>
+   <div class="grid" id="grid">
    <article class="card reveal" data-cat="research" data-tilt="7" style="--d:0.00s"><span class="shine"></span><span class="star">Featured</span><div class="icon"><i class="fa-solid fa-helicopter"></i></div><div class="cat">Research &nbsp;|&nbsp; M.Tech</div><h3>Edge AI Crop Health Drone</h3><p>Simulation of my M.Tech system: onboard MobileNetV3-style crop health inference fused with RPLiDAR canopy data, building a health map in flight.</p><div class="tags"><span>Edge AI</span><span>Sensor Fusion</span><span>Canvas</span></div><div class="acts2"><a class="open" href="https://deekshith-r.github.io/Projects/apps/drone-crop-health/">Open <i class="fa-solid fa-arrow-right"></i></a><a class="src" href="https://github.com/deekshith-r/Projects/tree/main/apps/drone-crop-health" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> Source</a></div></article>
    <article class="card reveal" data-cat="research" data-tilt="7" style="--d:0.08s"><span class="shine"></span><span class="star">Featured</span><div class="icon"><i class="fa-solid fa-route"></i></div><div class="cat">Research &nbsp;|&nbsp; Internship</div><h3>VisionRouteX Smart Mobility</h3><p>Concept demo of the AI smart mobility platform from my SGTB Solutions internship: live traffic, congestion forecasting and A* re-routing.</p><div class="tags"><span>A* Search</span><span>Forecasting</span><span>Simulation</span></div><div class="acts2"><a class="open" href="https://deekshith-r.github.io/Projects/apps/visionroutex/">Open <i class="fa-solid fa-arrow-right"></i></a><a class="src" href="https://github.com/deekshith-r/Projects/tree/main/apps/visionroutex" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> Source</a></div></article>
    <article class="card reveal" data-cat="research" data-tilt="7" style="--d:0.16s"><span class="shine"></span><span class="star">Featured</span><div class="icon"><i class="fa-solid fa-chart-line"></i></div><div class="cat">Research &nbsp;|&nbsp; IEEE ICHORA 2024</div><h3>Stock Price Forecasting Lab</h3><p>LSTM trained in the browser with TensorFlow.js, linear regression baseline and headline sentiment, from our IEEE conference paper.</p><div class="tags"><span>LSTM</span><span>TensorFlow.js</span><span>NLP</span></div><div class="acts2"><a class="open" href="https://deekshith-r.github.io/Projects/apps/stock-forecast/">Open <i class="fa-solid fa-arrow-right"></i></a><a class="src" href="https://github.com/deekshith-r/Projects/tree/main/apps/stock-forecast" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> Source</a></div></article>
@@ -293,6 +327,7 @@ html[data-theme="light"] .hero:after{background:linear-gradient(180deg,transpare
    <h2>Interested in <span class="grad-text">collaborating</span>?</h2>
    <p>Explore the full academic portfolio or get in touch about research in Edge AI and data engineering.</p>
    <div class="acts"><a class="primary" href="#message" data-open-chat><i class="fa-solid fa-comments"></i> Message me</a><a href="https://deekshith-r.github.io/"><i class="fa-solid fa-house"></i> Main portfolio</a><a href="https://github.com/deekshith-r" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> GitHub</a><a href="mailto:deekshithr.fet.scst@gmu.ac.in"><i class="fa-solid fa-building-columns"></i> deekshithr.fet.scst@gmu.ac.in</a><a href="mailto:deekshithr2002@gmail.com"><i class="fa-solid fa-envelope"></i> deekshithr2002@gmail.com</a></div>
+   <div data-dr-time style="margin-top:18px"></div>
   </div>
  </div>
 </section>
@@ -352,6 +387,36 @@ if(cv&&cv.getContext){
 }
 })();
 </script>
+<script>
+(function(){
+ var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ /* 3D ring of featured projects */
+ var R=document.querySelector('.ring3d'),S=document.getElementById('ring3d');
+ if(R&&S){var ry=-20,vel=0,drag=false,moved=0,lx=0,auto=reduce?0:0.11,hover=false,vis=true,raf=0;
+  function frame(){raf=0;if(!vis)return;if(!drag){vel*=0.95;ry+=vel+(hover?0:auto)}S.style.setProperty('--ry',ry.toFixed(2)+'deg');raf=requestAnimationFrame(frame)}
+  S.style.setProperty('--ry',ry+'deg');
+  R.addEventListener('pointerdown',function(e){drag=true;moved=0;lx=e.clientX;vel=0;R.classList.add('drag');try{R.setPointerCapture(e.pointerId)}catch(_){}});
+  R.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-lx;lx=e.clientX;moved+=Math.abs(dx);ry+=dx*0.35;vel=dx*0.35;if(reduce)S.style.setProperty('--ry',ry.toFixed(2)+'deg')});
+  function up(){if(!drag)return;drag=false;R.classList.remove('drag')}
+  R.addEventListener('pointerup',up);R.addEventListener('pointercancel',up);
+  R.addEventListener('click',function(e){if(moved>6){e.preventDefault();e.stopPropagation()}},true);
+  R.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')hover=true});R.addEventListener('pointerleave',function(){hover=false});
+  if(!reduce){if('IntersectionObserver' in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis&&!raf)raf=requestAnimationFrame(frame)}).observe(R);else raf=requestAnimationFrame(frame)}
+ }
+ /* search with live count and a surprise pick */
+ var q=document.getElementById('pq'),cnt=document.getElementById('pcount'),none=document.getElementById('pnone'),cards=[].slice.call(document.querySelectorAll('#grid .card'));
+ if(!q)return;
+ function cat(){var b=document.querySelector('.filters button.on');return b?b.dataset.f:'all'}
+ function apply(){var t=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),c=cat(),n=0;
+  cards.forEach(function(el){var okc=c==='all'||el.dataset.cat===c,txt=el.textContent.toLowerCase(),okq=t.every(function(w){return txt.indexOf(w)>=0});var show=okc&&okq;el.classList.toggle('hide',!show);if(show)n++});
+  cnt.textContent='Showing '+n+' of '+cards.length+' projects';none.hidden=n>0}
+ q.addEventListener('input',apply);
+ document.querySelectorAll('.filters button').forEach(function(b){b.addEventListener('click',function(){setTimeout(apply,0)})});
+ document.getElementById('psurp').addEventListener('click',function(){var vis=cards.filter(function(el){return!el.classList.contains('hide')});if(!vis.length)vis=cards;var pick=vis[Math.floor(Math.random()*vis.length)],a=pick.querySelector('a.open');pick.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});pick.classList.remove('pop');void pick.offsetWidth;pick.classList.add('pop');if(a)setTimeout(function(){location.href=a.href},reduce?0:900)});
+ apply();
+})();
+</script>
+<script src="/assets/dr-ui.js" defer></script>
 <!-- dr-chat:start -->
 <style>
 #drc-launch{position:fixed;right:18px;bottom:18px;z-index:9990;display:flex;align-items:center;gap:10px;padding:5px 18px 5px 5px;border-radius:40px;border:1px solid rgba(148,163,184,.25);background:rgba(10,20,40,.9);color:#e7eef8;font:600 14px Inter,system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 14px 40px rgba(2,6,23,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .25s,opacity .25s,box-shadow .25s}
