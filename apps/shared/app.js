@@ -31,3 +31,17 @@
     });
   });
 })();
+
+/* Responsive canvases. A canvas marked data-fit gets a narrower drawing width on small screens
+   (its drawing code scales with canvas.width), so labels stay readable instead of shrinking. */
+(function () {
+  var cs = document.querySelectorAll('canvas[data-fit]');
+  if (!cs.length) return;
+  var est = Math.max(260, Math.min(window.innerWidth, document.documentElement.clientWidth) * 0.94 - 34);
+  cs.forEach(function (c) {
+    var w0 = c.width, shown = c.getBoundingClientRect().width || est;
+    if (shown >= w0 * 0.8) return;
+    var min = +c.dataset.min || 320;
+    c.width = Math.round(Math.min(w0, Math.max(min, shown * 1.15)));
+  });
+})();

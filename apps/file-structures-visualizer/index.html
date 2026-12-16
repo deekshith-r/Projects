@@ -16,7 +16,8 @@
 <link rel="stylesheet" href="../shared/app.css">
 
 <style>
-#bt{width:100%;border-radius:12px;border:1px solid var(--line);min-height:300px}
+.btwrap{border-radius:12px;border:1px solid var(--line)}.btwrap canvas{max-width:none}
+#bt{display:block}
 .log{font-size:13px;max-height:200px;overflow:auto}.log div{padding:5px 0;border-bottom:1px dashed var(--line)}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
 .slot{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;background:var(--panel2);min-height:64px;transition:.3s}
@@ -40,7 +41,7 @@
   <p>Made for my File Structures course. Insert keys into a B-tree and watch nodes split and the tree grow upward from the root, then compare hashing schemes and their probe counts as the table fills.</p></section>
  <div class="tabs fade" style="--d:.05s"><button class="on" data-t="bt">B-Tree</button><button data-t="hs">Hashing</button></div>
  <div class="tabpane on" id="t-bt"><div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
-  <div class="panel"><div class="row" style="margin-bottom:12px"><label class="small muted">Order m</label><select class="in" id="ord" style="width:auto"><option value="3">3 (2-3 tree)</option><option value="4" selected>4</option><option value="5">5</option></select><input class="in mono" id="key" placeholder="Key" style="width:100px"><button class="btn pri" id="ins">Insert</button><button class="btn" id="find">Search</button><button class="btn" id="rand">+10 random</button><button class="btn" id="clr">Clear</button></div><canvas id="bt" width="900" height="360"></canvas></div>
+  <div class="panel"><div class="row" style="margin-bottom:12px"><label class="small muted">Order m</label><select class="in" id="ord" style="width:auto"><option value="3">3 (2-3 tree)</option><option value="4" selected>4</option><option value="5">5</option></select><input class="in mono" id="key" placeholder="Key" style="width:100px"><button class="btn pri" id="ins">Insert</button><button class="btn" id="find">Search</button><button class="btn" id="rand">+10 random</button><button class="btn" id="clr">Clear</button></div><div class="scroll btwrap"><canvas id="bt" width="900" height="360"></canvas></div></div>
   <div class="grid" style="align-content:start"><div class="panel"><h3><i class="fa-solid fa-circle-info"></i> Properties</h3><div class="kv small" id="props"></div><p class="note" style="margin-top:10px">A B-tree of order m keeps at most m-1 keys per node. Inserting into a full node splits it and promotes the middle key, so every leaf stays at the same depth.</p></div><div class="panel"><h3><i class="fa-solid fa-list"></i> Operation log</h3><div class="log" id="blog"></div></div></div></div></div>
  <div class="tabpane" id="t-hs"><div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
   <div class="panel"><div class="row" style="margin-bottom:12px"><label class="small muted">Size</label><input class="in" type="number" id="hsz" value="13" min="5" max="31" style="width:70px"><select class="in" id="meth" style="width:auto"><option value="lin">Linear probing</option><option value="quad">Quadratic probing</option><option value="dbl">Double hashing</option><option value="chain">Separate chaining</option></select><input class="in mono" id="hk" placeholder="Key" style="width:100px"><button class="btn pri" id="hins">Insert</button><button class="btn" id="hfind">Search</button><button class="btn" id="hrand">+5 random</button><button class="btn" id="hclr">Clear</button></div><div class="slots" id="slots"></div></div>
@@ -63,7 +64,7 @@ function ins(n,k){var i=0;while(i<n.keys.length&&k>n.keys[i])i++;if(n.leaf)n.key
 function search(n,k,path){path=path||[];if(!n)return null;path.push(n);var i=0;while(i<n.keys.length&&k>n.keys[i])i++;if(i<n.keys.length&&n.keys[i]===k)return path;if(n.leaf)return null;return search(n.kids[i],k,path)}
 function height(n){return n?1+(n.leaf?0:height(n.kids[0])):0}function count(n){return n?n.keys.length+(n.leaf?0:n.kids.reduce(function(s,c){return s+count(c)},0)):0}function nodes(n){return n?1+(n.leaf?0:n.kids.reduce(function(s,c){return s+nodes(c)},0)):0}
 var cv=$('bt'),x=cv.getContext('2d');
-function draw(){var W=cv.width,h=height(root);cv.height=Math.max(300,h*100+40);var H=cv.height;x.clearRect(0,0,W,H);if(!root){x.fillStyle=DR.css('--muted');x.font='14px Inter,sans-serif';x.fillText('Empty tree. Insert a key to begin.',20,30);props();return}
+function draw(){var h=height(root),lv0=[];if(root)(function walk(n,d){(lv0[d]=lv0[d]||[]).push(n);if(!n.leaf)n.kids.forEach(function(c){walk(c,d+1)})})(root,0);var need=0;lv0.forEach(function(lv){var t=lv.reduce(function(a,n){return a+n.keys.length*30+8},0)+(lv.length-1)*18;if(t>need)need=t});var avail=Math.max(260,cv.parentElement.clientWidth-2),W=Math.max(avail,need+16),H=Math.max(300,h*100+40),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);if(!root){x.fillStyle=DR.css('--muted');x.font='14px Inter,sans-serif';x.fillText('Empty tree. Insert a key to begin.',20,30);props();return}
  var levels=[];(function walk(n,d){(levels[d]=levels[d]||[]).push(n);if(!n.leaf)n.kids.forEach(function(c){walk(c,d+1)})})(root,0);
  var KW=30,pos=new Map();levels.forEach(function(lv,d){var widths=lv.map(function(n){return n.keys.length*KW+8}),tot=widths.reduce(function(a,b){return a+b},0)+(lv.length-1)*18,sx=Math.max(8,(W-tot)/2);lv.forEach(function(n,i){pos.set(n,{x:sx,y:24+d*100,w:widths[i]});sx+=widths[i]+18})});
  levels.forEach(function(lv){lv.forEach(function(n){if(n.leaf)return;var p=pos.get(n);n.kids.forEach(function(c,i){var q=pos.get(c);x.strokeStyle=hl&&hl.indexOf(n)>=0&&hl.indexOf(c)>=0?DR.css('--amber'):DR.css('--line');x.lineWidth=hl&&hl.indexOf(c)>=0?3:1.5;x.beginPath();x.moveTo(p.x+4+i*KW,p.y+30);x.lineTo(q.x+q.w/2,q.y);x.stroke()})})});
@@ -78,6 +79,7 @@ $('rand').onclick=function(){for(var i=0;i<10;i++)insert(1+Math.floor(Math.rando
 $('clr').onclick=function(){root=null;splits=0;$('blog').innerHTML='';draw()};
 $('ord').onchange=function(){var all=[];(function walk(n){if(!n)return;all=all.concat(n.keys);if(!n.leaf)n.kids.forEach(walk)})(root);M=+this.value;root=null;splits=0;all.forEach(insert);log('Rebuilt with order '+M);draw()};
 [10,20,5,6,12,30,7,17,3,25,40,15].forEach(insert);draw();
+var rzT=0;window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(draw,150)});
 /* Hashing */
 var T=[],probesTot=0,ins2=0;
 function hsize(){return+$('hsz').value}

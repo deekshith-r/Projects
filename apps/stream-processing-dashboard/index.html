@@ -22,7 +22,7 @@
 .ev{font-family:ui-monospace,Consolas,monospace;font-size:12px;height:250px;overflow:hidden}
 .ev div{padding:3px 0;border-bottom:1px dashed var(--line);animation:fadeUp .25s}
 .ev .late{color:var(--amber)}.ev .anom{color:var(--red);font-weight:700}.ev .drop{color:var(--muted);text-decoration:line-through}
-@media(max-width:900px){.kp{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -43,8 +43,8 @@
   <span style="flex:1"></span><button class="btn" id="spike"><i class="fa-solid fa-fire"></i> Inject spike</button><button class="btn pri" id="pause"><i class="fa-solid fa-pause"></i> Pause</button></div></div>
  <div class="kp fade" style="--d:.1s"><div class="kpi"><span>Throughput</span><b id="tp">0</b></div><div class="kpi"><span>Events processed</span><b id="np">0</b></div><div class="kpi"><span>Late but accepted</span><b id="nl">0</b></div><div class="kpi"><span>Dropped (too late)</span><b id="nd">0</b></div><div class="kpi"><span>Anomalies</span><b id="na">0</b></div></div>
  <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
-  <div class="grid"><div class="panel fade" style="--d:.15s"><h3><i class="fa-solid fa-wave-square"></i> Raw events by sensor (event time)</h3><canvas id="ch" width="820" height="260"></canvas></div>
-   <div class="panel fade" style="--d:.2s"><h3><i class="fa-solid fa-table-columns"></i> Window aggregates (average temperature)</h3><canvas id="wn" width="820" height="200"></canvas><p class="muted small">Bars turn solid once the watermark passes the window end and the result is emitted. Hatched bars are still open.</p></div></div>
+  <div class="grid"><div class="panel fade" style="--d:.15s"><h3><i class="fa-solid fa-wave-square"></i> Raw events by sensor (event time)</h3><canvas id="ch" width="820" height="260" data-fit></canvas></div>
+   <div class="panel fade" style="--d:.2s"><h3><i class="fa-solid fa-table-columns"></i> Window aggregates (average temperature)</h3><canvas id="wn" width="820" height="200" data-fit></canvas><p class="muted small">Bars turn solid once the watermark passes the window end and the result is emitted. Hatched bars are still open.</p></div></div>
   <div class="panel fade" style="--d:.25s"><h3><i class="fa-solid fa-stream"></i> Event log</h3><div class="ev" id="ev"></div><div class="note" style="margin-top:10px">Watermark = max event time seen - allowed lateness. Events older than the watermark for an already emitted window are dropped.</div></div>
  </div>
 </main>

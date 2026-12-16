@@ -21,7 +21,7 @@
 .screen .ex{color:var(--muted);font-size:16px;word-break:break-all;min-height:24px}
 .screen .rs{font-family:Poppins,sans-serif;font-size:34px;font-weight:600;word-break:break-all;transition:transform .15s}
 .screen .rs.pop{transform:scale(1.05)}
-.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .keys button{padding:13px 4px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:600;font-size:15px;transition:transform .08s,background .2s}
 .keys button:hover{border-color:var(--cyan)}
 .keys button:active{transform:scale(.94)}
@@ -53,7 +53,7 @@
   <div class="grid">
    <div class="panel fade" style="--d:.1s"><h3><i class="fa-solid fa-chart-line"></i> Function plotter</h3>
     <div class="row"><span class="mono">y =</span><input class="in mono" id="fx" value="sin(x)*x/2" style="flex:1"><input class="in" id="xr" type="number" value="10" style="width:90px" title="x range"><button class="btn pri" id="plot">Plot</button></div>
-    <canvas id="cv" width="760" height="320" style="width:100%;margin-top:12px;border-radius:12px;border:1px solid var(--line)"></canvas><p class="muted small" id="pi">Hover the graph to read values.</p></div>
+    <canvas id="cv" width="760" height="320" data-fit style="width:100%;margin-top:12px;border-radius:12px;border:1px solid var(--line)"></canvas><p class="muted small" id="pi">Hover the graph to read values.</p></div>
    <div class="panel fade" style="--d:.15s"><div class="row" style="justify-content:space-between"><h3><i class="fa-solid fa-clock-rotate-left"></i> History</h3><button class="btn sm" id="hc">Clear</button></div><div class="hist" id="hist"></div></div>
   </div>
  </div>

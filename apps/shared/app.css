@@ -76,7 +76,34 @@ canvas{max-width:100%;display:block}
 .foot a{color:var(--muted);text-decoration:underline}
 .fade{animation:fadeUp .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.side,.g2{grid-template-columns:1fr}}
-@media(max-width:560px){.g3,.g4{grid-template-columns:1fr}.topbar .ttl small{display:none}}
+/* Mobile: every grid track may shrink, nothing may push the page wider than the screen */
+.grid>*,.row>input,.row>select,.row>textarea{min-width:0}
+input.in,select.in,textarea.in{max-width:100%}
+img,svg,video{max-width:100%}
+.panel{min-width:0}
+.panel .kv span,.panel .mono,.panel .note{overflow-wrap:anywhere}
+@media(max-width:900px){
+ .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .side,.g2{grid-template-columns:minmax(0,1fr)}
+ .grid[style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:560px){
+ .g3,.g4{grid-template-columns:minmax(0,1fr)}
+ .topbar .ttl small{display:none}
+ .topbar .wrap{gap:10px;height:58px}
+ .back{padding:7px 10px}
+ .back span,.back .lbl{display:none}
+ .hero-mini{padding:26px 0 12px}
+ .panel{padding:16px}
+ .grid{gap:14px}
+ .row>input.in[style*="width"],.row>select.in[style*="width"]{flex:1 1 90px;width:auto!important}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+ .tabs::-webkit-scrollbar{display:none}
+ .tabs button{flex:none}
+ .kpi b{font-size:20px}
+ table.tb{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .tb th,.tb td{white-space:nowrap}
+}
+@media(pointer:coarse){.btn.sm{min-height:36px}.tabs button{min-height:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}

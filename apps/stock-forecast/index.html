@@ -56,7 +56,7 @@ Regulator opens probe into accounting concerns</textarea>
   </aside>
   <section class="grid" style="align-content:start">
    <div class="panel fade" style="--d:.1s"><div class="row" style="justify-content:space-between"><h3><i class="fa-solid fa-chart-area"></i> Price, test predictions and forecast</h3><span class="chip" id="state">Ready</span></div>
-    <canvas id="cv" width="900" height="380" style="width:100%"></canvas>
+    <canvas id="cv" width="900" height="380" style="width:100%" data-fit data-min="340"></canvas>
     <div class="legend"><span><i style="background:#94a3b8"></i>Actual</span><span><i style="background:#38bdf8"></i>LSTM (test)</span><span><i style="background:#f59e0b"></i>Linear regression (test)</span><span><i style="background:#c084fc"></i>LSTM forecast</span><span><i style="background:#34d399"></i>Sentiment-adjusted forecast</span></div></div>
    <div class="metrics fade" style="--d:.15s"><div class="kpi"><span>LSTM RMSE / MAPE</span><b id="mL">-</b></div><div class="kpi"><span>Linear regression RMSE / MAPE</span><b id="mR">-</b></div><div class="kpi"><span>Naive (yesterday) RMSE / MAPE</span><b id="mN">-</b></div></div>
    <div class="panel fade note" style="--d:.2s">How it works: prices are min-max scaled on the training split only (to avoid look-ahead leakage). Each sample is a sliding window of past closes; the LSTM predicts the next close. Linear regression uses the same windows with ordinary least squares. The forecast feeds each prediction back in as input (recursive multi-step). The sentiment score nudges the forecast drift by up to plus or minus 0.1 percent per day, as an illustration of combining the two signals.</div>
