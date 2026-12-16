@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edge AI Crop Health Drone Simulator | Deekshith R</title>
+<meta name="description" content="Interactive simulation of an autonomous agricultural drone that runs MobileNetV3-style crop health classification on board and fuses it with RPLiDAR canopy measurements, from Deekshith R's M.Tech research.">
+<meta name="author" content="Deekshith R">
+<meta property="og:title" content="Edge AI Crop Health Drone Simulator | Deekshith R">
+<meta property="og:description" content="Interactive simulation of an autonomous agricultural drone that runs MobileNetV3-style crop health classification on board and fuses it with RPLiDAR canopy measurements, from Deekshith R's M.Tech research.">
+<script>try{var t=localStorage.getItem('dr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../shared/app.css">
+
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+#field{width:100%;border-radius:14px;border:1px solid var(--line);background:#0b1a10;cursor:crosshair}
+#lidar{width:100%;border-radius:14px;border:1px solid var(--line);background:#020617}
+.feed{height:240px;overflow:auto;font-size:12.5px}
+.feed div{display:flex;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line);animation:fadeUp .3s}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp .kpi b{font-size:20px}
+@media(max-width:900px){.sim{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+ <a class="back" href="https://deekshith-r.github.io/Projects/#projects"><i class="fa-solid fa-arrow-left"></i><span>Projects</span></a>
+ <div class="ttl">Edge AI Crop Health Drone Simulator<small>Onboard inference, LiDAR sensor fusion and in-flight health mapping</small></div>
+ <button class="theme-btn" aria-label="Toggle light and dark theme" title="Toggle theme"><i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i></button>
+</div></header>
+<main class="wrap">
+ <section class="hero-mini fade"><span class="kick"><i class="fa-solid fa-helicopter"></i> M.Tech research project</span>
+  <h1>Edge AI <span class="grad">Crop Health</span> Drone</h1>
+  <p>This simulator shows the idea behind my M.Tech project and IJERT paper: the drone classifies crop health <b>on board</b> as it flies, and fuses the camera result with RPLiDAR canopy-height readings, so a health map exists before it lands. The field, the disease patches and the model outputs here are <b>simulated</b> for illustration; the paper reports the real system.</p>
+  <div class="row" style="margin-top:12px"><a class="btn sm" href="https://www.ijert.org/edge-ai-for-autonomous-agricultural-drone-data-processing-onboard-real-time-mobilenetv3-inference-with-rplidar-sensor-fusion-for-instant-in-flight-crop-health-monitoring-ijertv15is110602" target="_blank" rel="noopener"><i class="fa-solid fa-file-lines"></i> Read the IJERT paper</a><a class="btn sm" href="https://doi.org/10.5281/zenodo.24305974" target="_blank" rel="noopener"><i class="fa-solid fa-link"></i> DOI</a></div></section>
+ <div class="panel fade" style="--d:.05s;margin-bottom:18px"><div class="row">
+  <label class="small muted">Crop</label><select class="in" id="crop" style="width:auto"><option>Paddy</option><option>Maize</option><option>Sugarcane</option><option>Coconut</option><option>Arecanut</option></select>
+  <label class="small muted">Disease prevalence</label><input type="range" id="prev" min="5" max="45" value="18" style="width:130px">
+  <label class="small muted">Speed</label><input type="range" id="spd" min="1" max="6" value="3" style="width:110px">
+  <span style="flex:1"></span><button class="btn pri" id="go"><i class="fa-solid fa-play"></i> Launch mission</button><button class="btn" id="rst"><i class="fa-solid fa-rotate"></i> New field</button></div></div>
+ <div class="sim">
+  <div class="panel fade" style="--d:.1s"><div class="row" style="justify-content:space-between"><h3><i class="fa-solid fa-map"></i> Field view and live health map</h3><span class="chip" id="state">On ground</span></div>
+   <canvas id="field" width="760" height="520"></canvas>
+   <div class="leg"><span><i style="background:#22c55e"></i>Healthy</span><span><i style="background:#eab308"></i>Nutrient stress</span><span><i style="background:#ef4444"></i>Disease detected</span><span><i style="background:#64748b"></i>Not yet scanned</span><span>Click any scanned cell for details</span></div></div>
+  <div class="grid" style="align-content:start">
+   <div class="panel fade" style="--d:.15s"><h3><i class="fa-solid fa-satellite-dish"></i> RPLiDAR sweep (canopy profile)</h3><canvas id="lidar" width="360" height="220"></canvas></div>
+   <div class="cmp fade" style="--d:.2s"><div class="kpi"><span>Onboard inference latency</span><b id="lat">- ms</b></div><div class="kpi"><span>Coverage</span><b id="cov">0%</b></div><div class="kpi"><span>Healthy / stress / disease</span><b id="cnt">0 / 0 / 0</b></div><div class="kpi"><span>Insight delay vs offline</span><b id="dly">-</b></div></div>
+   <div class="panel fade" style="--d:.25s"><h3><i class="fa-solid fa-microchip"></i> Onboard inference feed</h3><div class="feed" id="feed"></div><div id="cell" class="note" style="margin-top:10px">Pipeline per frame: capture, resize to 224 x 224, MobileNetV3 classification, LiDAR canopy height, fusion score, map update.</div></div>
+  </div>
+ </div>
+</main>
+<footer class="foot">Built by <a href="https://deekshith-r.github.io/">Deekshith R</a>, Assistant Professor, Information Science &amp; Engineering, GM University. Source on <a href="https://github.com/deekshith-r/Projects/tree/main/apps/drone-crop-health">GitHub</a>.</footer>
+<script src="../shared/app.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},cv=$('field'),x=cv.getContext('2d'),lc=$('lidar'),lx=lc.getContext('2d');
+var COLS=19,ROWS=13,CW=cv.width/COLS,CH=cv.height/ROWS,grid=[],path=[],pi=0,drone={x:-30,y:CH/2,a:0},flying=false,t0=0,lat=[],sweep=0,seed=7;
+var CROP={Paddy:{h:[.6,1.1],c:'#2f7d32',dz:['Bacterial leaf blight','Rice blast','Brown spot']},Maize:{h:[1.6,2.6],c:'#4d7c0f',dz:['Northern leaf blight','Common rust','Grey leaf spot']},Sugarcane:{h:[2.2,3.5],c:'#3f6212',dz:['Red rot','Smut','Leaf scald']},Coconut:{h:[8,14],c:'#166534',dz:['Bud rot','Leaf blight','Stem bleeding']},Arecanut:{h:[9,16],c:'#14532d',dz:['Koleroga (fruit rot)','Yellow leaf disease','Bud rot']}};
+function rnd(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646}
+function build(){seed=Math.floor(Math.random()*1e6)+1;grid=[];var crop=CROP[$('crop').value],p=+$('prev').value/100,cx=[],k;for(k=0;k<3;k++)cx.push([rnd()*COLS,rnd()*ROWS,1.5+rnd()*2.5]);
+ for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){var d=Math.min.apply(null,cx.map(function(q){return Math.hypot(q[0]-c,q[1]-r)/q[2]})),st=0;var u=rnd();if(d<1&&u<p*3)st=2;else if(d<1.6&&u<p*2.2)st=1;else if(u<p*.25)st=1;
+  var h=crop.h[0]+(crop.h[1]-crop.h[0])*(.55+rnd()*.45)*(st===2?.72:st===1?.86:1);grid.push({r:r,c:c,st:st,h:h,seen:false,res:null})}
+ path=[];for(r=0;r<ROWS;r++){var row=[];for(c=0;c<COLS;c++)row.push([c*CW+CW/2,r*CH+CH/2]);if(r%2)row.reverse();path=path.concat(row)}pi=0;drone={x:-30,y:CH/2,a:0};lat=[];$('feed').innerHTML='';upd();draw()}
+function classify(g){var crop=CROP[$('crop').value],conf=.82+rnd()*.16,pred=g.st;if(rnd()<.06)pred=Math.max(0,g.st-1);var ndvi=pred===0?.72+rnd()*.15:pred===1?.45+rnd()*.15:.22+rnd()*.15;
+ var hn=(g.h-crop.h[0])/(crop.h[1]-crop.h[0]),fused=Math.max(0,Math.min(1,.6*ndvi/.87+.4*hn));var label=pred===0?'Healthy':pred===1?'Nutrient stress':crop.dz[Math.floor(rnd()*3)];
+ var ms=14+rnd()*12;lat.push(ms);return{pred:pred,label:label,conf:conf,ndvi:ndvi,h:g.h,fused:fused,ms:ms}}
+function upd(){var s=grid.filter(function(g){return g.seen}),n=[0,0,0];s.forEach(function(g){n[g.res.pred]++});$('cov').textContent=Math.round(s.length/grid.length*100)+'%';$('cnt').textContent=n.join(' / ');
+ $('lat').textContent=lat.length?(lat.reduce(function(a,b){return a+b},0)/lat.length).toFixed(1)+' ms':'- ms';$('dly').textContent=s.length?'live vs hours':'-'}
+function draw(){var crop=CROP[$('crop').value];x.clearRect(0,0,cv.width,cv.height);
+ grid.forEach(function(g){var X=g.c*CW,Y=g.r*CH;x.fillStyle=crop.c;x.fillRect(X,Y,CW,CH);x.fillStyle='rgba(0,0,0,.18)';for(var k=0;k<4;k++)x.fillRect(X+3,Y+3+k*CH/4,CW-6,1.5);
+  if(g.st&&!g.seen){x.fillStyle=g.st===2?'rgba(120,53,15,.35)':'rgba(161,98,7,.22)';x.fillRect(X,Y,CW,CH)}
+  if(g.seen){var col=g.res.pred===0?'34,197,94':g.res.pred===1?'234,179,8':'239,68,68';x.fillStyle='rgba('+col+',.55)';x.fillRect(X+1,Y+1,CW-2,CH-2)}
+  x.strokeStyle='rgba(255,255,255,.06)';x.strokeRect(X,Y,CW,CH)});
+ if(pi>0){x.strokeStyle='rgba(56,189,248,.5)';x.setLineDash([4,6]);x.lineWidth=1.5;x.beginPath();path.slice(0,pi+1).forEach(function(p,i){i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.lineTo(drone.x,drone.y);x.stroke();x.setLineDash([])}
+ var now=performance.now();x.save();x.translate(drone.x,drone.y);x.fillStyle='rgba(56,189,248,.12)';x.beginPath();x.arc(0,0,CW*1.1,0,7);x.fill();x.rotate(drone.a);
+ x.strokeStyle='#e2e8f0';x.lineWidth=3;x.beginPath();x.moveTo(-13,-13);x.lineTo(13,13);x.moveTo(13,-13);x.lineTo(-13,13);x.stroke();
+ [[-13,-13],[13,13],[13,-13],[-13,13]].forEach(function(p){x.beginPath();x.fillStyle='rgba(226,232,240,.35)';x.ellipse(p[0],p[1],9,9*Math.abs(Math.sin(now/40)),0,0,7);x.fill()});
+ x.fillStyle='#0ea5e9';x.beginPath();x.roundRect?x.roundRect(-7,-7,14,14,4):x.rect(-7,-7,14,14);x.fill();x.restore()}
+function lidar(g){var W=lc.width,H=lc.height,cx2=W/2,cy=H-14;lx.fillStyle='rgba(2,6,23,.35)';lx.fillRect(0,0,W,H);sweep=(sweep+.09)%Math.PI;
+ lx.strokeStyle='rgba(56,189,248,.15)';for(var r=40;r<=180;r+=35){lx.beginPath();lx.arc(cx2,cy,r,Math.PI,2*Math.PI);lx.stroke()}
+ var a=Math.PI+sweep;lx.strokeStyle='rgba(56,189,248,.9)';lx.beginPath();lx.moveTo(cx2,cy);lx.lineTo(cx2+Math.cos(a)*190,cy+Math.sin(a)*190);lx.stroke();
+ var crop=CROP[$('crop').value],hn=g?(g.h-crop.h[0]*.6)/(crop.h[1]-crop.h[0]*.6):.5;for(var k=0;k<14;k++){var aa=Math.PI+Math.random()*Math.PI,rr=60+(1-hn)*80+Math.sin(aa*7)*10+Math.random()*12;lx.fillStyle='rgba(52,211,153,.9)';lx.fillRect(cx2+Math.cos(aa)*rr,cy+Math.sin(aa)*rr,2.5,2.5)}
+ lx.fillStyle='#94a3b8';lx.font='11px Inter,sans-serif';lx.fillText(g?'Canopy height '+g.h.toFixed(2)+' m':'Idle',8,16)}
+function step(t){if(!flying)return;var sp=+$('spd').value*1.6,tgt=path[pi];if(!tgt){flying=false;$('state').textContent='Mission complete';$('state').className='chip ok';$('go').innerHTML='<i class="fa-solid fa-play"></i> Launch mission';draw();return}
+ var dx=tgt[0]-drone.x,dy=tgt[1]-drone.y,d=Math.hypot(dx,dy);drone.a+=.15;if(d<sp){drone.x=tgt[0];drone.y=tgt[1];var g=grid[Math.floor(tgt[1]/CH)*COLS+Math.floor(tgt[0]/CW)];
+  if(!g.seen){g.seen=true;g.res=classify(g);var f=document.createElement('div'),col=g.res.pred===0?'ok':g.res.pred===1?'warn':'bad';f.innerHTML='<span>Cell '+String.fromCharCode(65+g.r)+(g.c+1)+' <span class="chip '+col+'">'+g.res.label+'</span></span><span class="muted">'+(g.res.conf*100).toFixed(0)+'% | '+g.res.ms.toFixed(0)+' ms</span>';$('feed').prepend(f);if($('feed').children.length>60)$('feed').lastChild.remove();upd();lidar(g)}pi++}
+ else{drone.x+=dx/d*sp;drone.y+=dy/d*sp}if(Math.random()<.5)lidar(grid[Math.min(grid.length-1,Math.floor(drone.y/CH)*COLS+Math.max(0,Math.floor(drone.x/CW)))]);draw();requestAnimationFrame(step)}
+$('go').onclick=function(){if(pi>=path.length)build();flying=!flying;$('state').textContent=flying?'In flight, inferring':'Hovering';$('state').className='chip '+(flying?'warn':'');this.innerHTML=flying?'<i class="fa-solid fa-pause"></i> Pause':'<i class="fa-solid fa-play"></i> Resume';if(flying)requestAnimationFrame(step)};
+$('rst').onclick=function(){flying=false;$('go').innerHTML='<i class="fa-solid fa-play"></i> Launch mission';$('state').textContent='On ground';$('state').className='chip';build();lidar(null)};
+$('crop').onchange=$('prev').onchange=$('rst').onclick;
+cv.onclick=function(e){var r=cv.getBoundingClientRect(),c=Math.floor((e.clientX-r.left)/r.width*COLS),rr=Math.floor((e.clientY-r.top)/r.height*ROWS),g=grid[rr*COLS+c];if(!g)return;
+ if(!g.seen){$('cell').textContent='Cell '+String.fromCharCode(65+rr)+(c+1)+' has not been scanned yet.';return}var s=g.res;
+ $('cell').innerHTML='<b>Cell '+String.fromCharCode(65+rr)+(c+1)+': '+s.label+'</b><br>Camera model confidence '+(s.conf*100).toFixed(1)+'%, vegetation index '+s.ndvi.toFixed(2)+', LiDAR canopy '+s.h.toFixed(2)+' m, fused health score '+(s.fused*100).toFixed(0)+'/100, inference '+s.ms.toFixed(1)+' ms on board.'};
+build();lidar(null);setInterval(function(){if(!flying)draw()},120);
+})();
+</script>
+</body>
+</html>

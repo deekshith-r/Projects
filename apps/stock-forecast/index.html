@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Price Forecasting Lab | Deekshith R</title>
+<meta name="description" content="In-browser stock price forecasting with an LSTM network (TensorFlow.js), linear regression baselines and headline sentiment analysis, based on the IEEE HORA 2024 paper by Khalifa, Ramesh, Deekshith R, Harsha and Shreyas.">
+<meta name="author" content="Deekshith R">
+<meta property="og:title" content="Stock Price Forecasting Lab | Deekshith R">
+<meta property="og:description" content="In-browser stock price forecasting with an LSTM network (TensorFlow.js), linear regression baselines and headline sentiment analysis, based on the IEEE HORA 2024 paper by Khalifa, Ramesh, Deekshith R, Harsha and Shreyas.">
+<script>try{var t=localStorage.getItem('dr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../shared/app.css">
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+<style>
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.metrics .kpi b{font-size:18px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.prog{height:8px;border-radius:8px;background:var(--panel2);overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--grad);transition:width .2s}
+.sent{font-family:Poppins,sans-serif;font-size:26px;font-weight:700}
+.paper{display:flex;gap:14px;align-items:flex-start}
+.paper .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--grad);color:#fff;flex:none}
+mark{background:none;font-weight:700}mark.p{color:var(--green)}mark.n{color:var(--red)}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+ <a class="back" href="https://deekshith-r.github.io/Projects/#projects"><i class="fa-solid fa-arrow-left"></i><span>Projects</span></a>
+ <div class="ttl">Stock Price Forecasting Lab<small>LSTM, linear regression and sentiment, trained in your browser</small></div>
+ <button class="theme-btn" aria-label="Toggle light and dark theme" title="Toggle theme"><i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i></button>
+</div></header>
+<main class="wrap">
+ <section class="hero-mini fade"><span class="kick"><i class="fa-solid fa-chart-line"></i> Research project</span>
+  <h1>Stock Price <span class="grad">Forecasting</span> Lab</h1>
+  <p>A browser implementation of the approach in our IEEE conference paper: a Long Short-Term Memory (LSTM) network for time-series forecasting, linear regression as a baseline, and sentiment analysis of news headlines. The LSTM trains on your device with TensorFlow.js. <b>For learning only, not financial advice.</b></p></section>
+ <div class="panel fade paper" style="--d:.03s;margin-bottom:18px"><div class="ic"><i class="fa-solid fa-file-lines"></i></div><div><b>Forecasting Financial Frontiers: Real-time Insights in Stock Price Prediction through LSTM, Linear Regression, and Sentiment Analysis</b><div class="muted small">Ahmed A. Khalifa, G. Ramesh, Deekshith R, K. Harsha, J. Shreyas. 6th International Congress on Human-Computer Interaction, Optimization and Robotic Applications (HORA 2024), Istanbul, Turkey, IEEE.</div><a class="small" href="https://doi.org/10.1109/HORA61326.2024.10550829" target="_blank" rel="noopener">DOI 10.1109/HORA61326.2024.10550829 <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></div>
+ <div class="grid side">
+  <aside class="grid" style="align-content:start">
+   <div class="panel fade" style="--d:.05s"><h3><i class="fa-solid fa-database"></i> 1. Data</h3>
+    <select class="in" id="src"><option value="syn">Synthetic sample series</option><option value="csv">Upload CSV (Date, Close)</option></select>
+    <div id="synOpts"><label class="lb">Seed</label><input class="in" type="number" id="seed" value="42"><label class="lb">Trading days: <b id="nV">600</b></label><input type="range" id="n" min="250" max="1500" value="600"></div>
+    <div id="csvOpts" hidden><label class="lb">CSV file (Yahoo Finance or NSE export)</label><input type="file" class="in" id="file" accept=".csv"></div>
+    <p class="muted small" id="dinfo" style="margin-top:8px"></p></div>
+   <div class="panel fade" style="--d:.1s"><h3><i class="fa-solid fa-brain"></i> 2. LSTM model</h3>
+    <div class="grid g2" style="gap:10px"><div><label class="lb">Window (days)</label><input class="in" type="number" id="win" value="20" min="5" max="60"></div><div><label class="lb">Epochs</label><input class="in" type="number" id="ep" value="25" min="1" max="200"></div><div><label class="lb">LSTM units</label><input class="in" type="number" id="units" value="32" min="4" max="128"></div><div><label class="lb">Forecast days</label><input class="in" type="number" id="hz" value="15" min="1" max="60"></div></div>
+    <button class="btn pri" id="train" style="width:100%;margin-top:14px"><i class="fa-solid fa-play"></i> Train and evaluate</button><div class="prog"><i id="pb"></i></div><p class="muted small" id="tinfo" style="margin-top:6px">80 percent of the series trains the models, 20 percent tests them.</p></div>
+   <div class="panel fade" style="--d:.15s"><h3><i class="fa-solid fa-newspaper"></i> 3. Headline sentiment</h3>
+    <textarea class="in" id="news" rows="5">Company reports record quarterly profit and strong growth outlook
+Analysts upgrade the stock after robust demand
+Regulator opens probe into accounting concerns</textarea>
+    <button class="btn" id="score" style="margin-top:10px;width:100%"><i class="fa-solid fa-gauge"></i> Score sentiment</button><div id="sres" style="margin-top:10px"></div></div>
+  </aside>
+  <section class="grid" style="align-content:start">
+   <div class="panel fade" style="--d:.1s"><div class="row" style="justify-content:space-between"><h3><i class="fa-solid fa-chart-area"></i> Price, test predictions and forecast</h3><span class="chip" id="state">Ready</span></div>
+    <canvas id="cv" width="900" height="380" style="width:100%"></canvas>
+    <div class="legend"><span><i style="background:#94a3b8"></i>Actual</span><span><i style="background:#38bdf8"></i>LSTM (test)</span><span><i style="background:#f59e0b"></i>Linear regression (test)</span><span><i style="background:#c084fc"></i>LSTM forecast</span><span><i style="background:#34d399"></i>Sentiment-adjusted forecast</span></div></div>
+   <div class="metrics fade" style="--d:.15s"><div class="kpi"><span>LSTM RMSE / MAPE</span><b id="mL">-</b></div><div class="kpi"><span>Linear regression RMSE / MAPE</span><b id="mR">-</b></div><div class="kpi"><span>Naive (yesterday) RMSE / MAPE</span><b id="mN">-</b></div></div>
+   <div class="panel fade note" style="--d:.2s">How it works: prices are min-max scaled on the training split only (to avoid look-ahead leakage). Each sample is a sliding window of past closes; the LSTM predicts the next close. Linear regression uses the same windows with ordinary least squares. The forecast feeds each prediction back in as input (recursive multi-step). The sentiment score nudges the forecast drift by up to plus or minus 0.1 percent per day, as an illustration of combining the two signals.</div>
+  </section>
+ </div>
+</main>
+<footer class="foot">Built by <a href="https://deekshith-r.github.io/">Deekshith R</a>, Assistant Professor, Information Science &amp; Engineering, GM University. Source on <a href="https://github.com/deekshith-r/Projects/tree/main/apps/stock-forecast">GitHub</a>.</footer>
+<script src="../shared/app.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},series=[],dates=[],res=null,sentiment=0;
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){var u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function synth(){var r=rng(+$('seed').value||1),n=+$('n').value,p=1200,out=[],ds=[],drift=.0004,vol=.014,d=new Date(2022,0,3);
+ for(var i=0;i<n;i++){if(i%160===0){drift=(r()-.45)*.0016;vol=.009+r()*.012}p*=Math.exp(drift-vol*vol/2+vol*gauss(r)+.003*Math.sin(i/22));out.push(+p.toFixed(2));do{d.setDate(d.getDate()+1)}while(d.getDay()===0||d.getDay()===6);ds.push(d.toISOString().slice(0,10))}
+ series=out;dates=ds;$('dinfo').textContent=n+' synthetic trading days (geometric Brownian motion with regime changes). Start '+out[0]+', end '+out[n-1]+'.';res=null;draw()}
+function parseCSV(t){var lines=t.trim().split(/\r?\n/),h=lines[0].split(',').map(function(s){return s.trim().toLowerCase().replace(/"/g,'')}),ci=h.findIndex(function(x){return x==='close'||x==='adj close'||x==='close price'}),di=h.findIndex(function(x){return x.indexOf('date')>=0});
+ if(ci<0)ci=h.length>4?4:h.length-1;var s=[],d=[];lines.slice(1).forEach(function(l){var c=l.split(','),v=parseFloat((c[ci]||'').replace(/"/g,''));if(isFinite(v)){s.push(v);d.push(di>=0?c[di].replace(/"/g,''):String(s.length))}});
+ if(d.length>1&&new Date(d[0])>new Date(d[d.length-1])){s.reverse();d.reverse()}if(s.length<120)throw Error('Need at least 120 rows');series=s;dates=d;$('dinfo').textContent=s.length+' rows loaded from '+h[ci]+' column.';res=null;draw()}
+function windows(sc,w){var X=[],Y=[];for(var i=w;i<sc.length;i++){X.push(sc.slice(i-w,i));Y.push(sc[i])}return{X:X,Y:Y}}
+function ols(X,Y){var n=X[0].length+1,A=[],b=[];for(var i=0;i<n;i++){A.push(new Array(n).fill(0));b.push(0)}X.forEach(function(x,k){var r=[1].concat(x);for(var i=0;i<n;i++){b[i]+=r[i]*Y[k];for(var j=0;j<n;j++)A[i][j]+=r[i]*r[j]}});for(i=0;i<n;i++)A[i][i]+=1e-6;
+ for(var c=0;c<n;c++){var p=c;for(var r2=c+1;r2<n;r2++)if(Math.abs(A[r2][c])>Math.abs(A[p][c]))p=r2;var t=A[c];A[c]=A[p];A[p]=t;var tb=b[c];b[c]=b[p];b[p]=tb;for(r2=c+1;r2<n;r2++){var f=A[r2][c]/A[c][c];for(var j2=c;j2<n;j2++)A[r2][j2]-=f*A[c][j2];b[r2]-=f*b[c]}}
+ var w=new Array(n);for(i=n-1;i>=0;i--){var s=b[i];for(var j=i+1;j<n;j++)s-=A[i][j]*w[j];w[i]=s/A[i][i]}return function(x){var s=w[0];for(var i=0;i<x.length;i++)s+=w[i+1]*x[i];return s}}
+function metr(a,p){var se=0,ae=0,pe=0;a.forEach(function(v,i){var e=p[i]-v;se+=e*e;ae+=Math.abs(e);pe+=Math.abs(e/v)});return{rmse:Math.sqrt(se/a.length),mape:pe/a.length*100}}
+function fm(m){return m.rmse.toFixed(2)+' / '+m.mape.toFixed(2)+'%'}
+$('train').onclick=async function(){if(!window.tf){DR.toast('TensorFlow.js did not load. Check your connection.');return}var w=+$('win').value,E=+$('ep').value,H=+$('hz').value,U=+$('units').value;this.disabled=true;$('state').textContent='Training';$('state').className='chip warn';
+ var split=Math.floor(series.length*.8),tr=series.slice(0,split),mn=Math.min.apply(null,tr),mx=Math.max.apply(null,tr),sc=series.map(function(v){return(v-mn)/(mx-mn)}),inv=function(v){return v*(mx-mn)+mn};
+ var all=windows(sc,w),nTr=split-w,Xtr=all.X.slice(0,nTr),Ytr=all.Y.slice(0,nTr),Xte=all.X.slice(nTr),Yte=all.Y.slice(nTr);
+ var lr=ols(Xtr,Ytr),lrP=Xte.map(function(x){return inv(lr(x))});
+ var model=tf.sequential();model.add(tf.layers.lstm({units:U,inputShape:[w,1]}));model.add(tf.layers.dense({units:1}));model.compile({optimizer:tf.train.adam(.01),loss:'meanSquaredError'});
+ var xs=tf.tensor3d(Xtr.map(function(r){return r.map(function(v){return[v]})})),ys=tf.tensor2d(Ytr,[Ytr.length,1]);
+ await model.fit(xs,ys,{epochs:E,batchSize:32,shuffle:true,validationSplit:.1,callbacks:{onEpochEnd:function(ep,l){$('pb').style.width=((ep+1)/E*100)+'%';$('tinfo').textContent='Epoch '+(ep+1)+'/'+E+': loss '+l.loss.toExponential(2)+', val loss '+(l.val_loss!=null?l.val_loss.toExponential(2):'-');return tf.nextFrame()}}});
+ var te=tf.tensor3d(Xte.map(function(r){return r.map(function(v){return[v]})})),lsP=Array.from(model.predict(te).dataSync()).map(inv);
+ var actual=Yte.map(inv),naive=Xte.map(function(x){return inv(x[x.length-1])});
+ var hist=sc.slice(-w),fc=[];for(var h=0;h<H;h++){var t=tf.tensor3d([hist.map(function(v){return[v]})]),v=model.predict(t).dataSync()[0];t.dispose();fc.push(inv(v));hist=hist.slice(1).concat([v])}
+ xs.dispose();ys.dispose();te.dispose();model.dispose();
+ res={start:split,ls:lsP,lr:lrP,fc:fc,mL:metr(actual,lsP),mR:metr(actual,lrP),mN:metr(actual,naive)};
+ $('mL').textContent=fm(res.mL);$('mR').textContent=fm(res.mR);$('mN').textContent=fm(res.mN);$('state').textContent='Trained';$('state').className='chip ok';this.disabled=false;draw()};
+var LEX={record:2,strong:2,growth:2,upgrade:2,robust:2,beat:2,beats:2,surge:2,gain:1,gains:1,profit:2,rally:2,bullish:2,expands:1,expansion:1,approval:1,wins:1,outperform:2,dividend:1,buyback:1,optimistic:2,rises:1,up:1,
+ loss:-2,losses:-2,probe:-2,fraud:-3,downgrade:-2,weak:-2,miss:-2,misses:-2,decline:-2,falls:-1,drop:-1,plunge:-3,bearish:-2,lawsuit:-2,concerns:-1,concern:-1,debt:-1,layoffs:-2,recall:-2,slowdown:-2,default:-3,penalty:-2,cut:-1,cuts:-1,down:-1,risk:-1,investigation:-2};
+$('score').onclick=function(){var tot=0,n=0,html=$('news').value.split('\n').filter(function(l){return l.trim()}).map(function(l){var s=0;var marked=l.replace(/[A-Za-z]+/g,function(w){var v=LEX[w.toLowerCase()];if(!v)return w;s+=v;return'<mark class="'+(v>0?'p':'n')+'">'+w+'</mark>'});var neg=/\b(not|no|never)\b/i.test(l);if(neg)s=-s*.5;tot+=s;n++;return'<div class="small" style="margin:6px 0">'+marked+' <span class="chip '+(s>0?'ok':s<0?'bad':'')+'">'+(s>0?'+':'')+s+'</span></div>'}).join('');
+ sentiment=n?Math.max(-1,Math.min(1,tot/(n*3))):0;$('sres').innerHTML='<div class="sent" style="color:'+(sentiment>.05?'var(--green)':sentiment<-.05?'var(--red)':'var(--muted)')+'">'+(sentiment>=0?'+':'')+sentiment.toFixed(2)+'</div><div class="muted small">'+(sentiment>.05?'Positive':sentiment<-.05?'Negative':'Neutral')+' overall (scale -1 to +1)</div>'+html;draw()};
+var cv=$('cv'),cx=cv.getContext('2d');
+function draw(){var W=cv.width,H=cv.height,pl=58,pr=14,pt=14,pb=28;cx.clearRect(0,0,W,H);if(!series.length)return;var hz=res?res.fc.length:0,N=series.length+hz;
+ var adj=res?res.fc.map(function(v,i){return v*Math.pow(1+sentiment*.001,i+1)}):[];var vals=series.concat(res?res.fc:[],adj),mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),pad=(mx-mn)*.06;mn-=pad;mx+=pad;
+ var X=function(i){return pl+(W-pl-pr)*i/(N-1)},Y=function(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn))};
+ cx.font='11px Inter,sans-serif';cx.fillStyle=DR.css('--muted');cx.strokeStyle=DR.css('--line');for(var g=0;g<=4;g++){var v=mn+(mx-mn)*g/4,y=Y(v);cx.beginPath();cx.moveTo(pl,y);cx.lineTo(W-pr,y);cx.stroke();cx.fillText(v.toFixed(0),6,y+4)}
+ [0,Math.floor(series.length/2),series.length-1].forEach(function(i){cx.fillText(dates[i]||'',Math.min(X(i),W-80),H-8)});
+ if(res){cx.fillStyle='rgba(129,140,248,.07)';cx.fillRect(X(res.start),pt,X(series.length-1)-X(res.start),H-pt-pb);cx.fillStyle=DR.css('--muted');cx.fillText('test period',X(res.start)+6,pt+12)}
+ function line(arr,off,col,wd,dash){cx.strokeStyle=col;cx.lineWidth=wd;cx.setLineDash(dash||[]);cx.beginPath();arr.forEach(function(v,i){i?cx.lineTo(X(off+i),Y(v)):cx.moveTo(X(off+i),Y(v))});cx.stroke();cx.setLineDash([])}
+ line(series,0,'#94a3b8',1.4);if(res){var o=series.length-res.ls.length;line(res.lr,o,'#f59e0b',1.4);line(res.ls,o,'#38bdf8',1.8);line([series[series.length-1]].concat(res.fc),series.length-1,'#c084fc',2.2,[6,4]);if(sentiment)line([series[series.length-1]].concat(adj),series.length-1,'#34d399',2,[2,4])}}
+$('src').onchange=function(){var c=this.value==='csv';$('synOpts').hidden=c;$('csvOpts').hidden=!c;if(!c)synth()};
+$('n').oninput=function(){$('nV').textContent=this.value;synth()};$('seed').onchange=synth;
+$('file').onchange=function(){var f=this.files[0];if(f)f.text().then(parseCSV).catch(function(e){DR.toast(e.message||'Could not read CSV')})};
+document.addEventListener('themechange',draw);synth();$('score').click();
+})();
+</script>
+</body>
+</html>

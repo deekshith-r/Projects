@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>File Structures Visualizer | Deekshith R</title>
+<meta name="description" content="Interactive File Structures teaching tool: animated B-tree insertion and search with node splits, and hash files with linear probing, quadratic probing, double hashing and chaining, with probe counts and load factor.">
+<meta name="author" content="Deekshith R">
+<meta property="og:title" content="File Structures Visualizer | Deekshith R">
+<meta property="og:description" content="Interactive File Structures teaching tool: animated B-tree insertion and search with node splits, and hash files with linear probing, quadratic probing, double hashing and chaining, with probe counts and load factor.">
+<script>try{var t=localStorage.getItem('dr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../shared/app.css">
+
+<style>
+#bt{width:100%;border-radius:12px;border:1px solid var(--line);min-height:300px}
+.log{font-size:13px;max-height:200px;overflow:auto}.log div{padding:5px 0;border-bottom:1px dashed var(--line)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.slot{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;background:var(--panel2);min-height:64px;transition:.3s}
+.slot small{display:block;color:var(--muted);font-size:11px}
+.slot b{font-family:ui-monospace,Consolas,monospace;font-size:16px}
+.slot.probe{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 25%,transparent)}
+.slot.hit{border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 30%,transparent);animation:pop .4s}
+.slot .ch{font-size:12px;font-family:ui-monospace,Consolas,monospace;color:var(--cyan)}
+@keyframes pop{50%{transform:scale(1.08)}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+ <a class="back" href="https://deekshith-r.github.io/Projects/#projects"><i class="fa-solid fa-arrow-left"></i><span>Projects</span></a>
+ <div class="ttl">File Structures Visualizer<small>B-tree splits and hashing with collision resolution</small></div>
+ <button class="theme-btn" aria-label="Toggle light and dark theme" title="Toggle theme"><i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i></button>
+</div></header>
+<main class="wrap">
+ <section class="hero-mini fade"><span class="kick"><i class="fa-solid fa-folder-tree"></i> Teaching tool, File Structures</span>
+  <h1>File Structures <span class="grad">Visualizer</span></h1>
+  <p>Made for my File Structures course. Insert keys into a B-tree and watch nodes split and the tree grow upward from the root, then compare hashing schemes and their probe counts as the table fills.</p></section>
+ <div class="tabs fade" style="--d:.05s"><button class="on" data-t="bt">B-Tree</button><button data-t="hs">Hashing</button></div>
+ <div class="tabpane on" id="t-bt"><div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
+  <div class="panel"><div class="row" style="margin-bottom:12px"><label class="small muted">Order m</label><select class="in" id="ord" style="width:auto"><option value="3">3 (2-3 tree)</option><option value="4" selected>4</option><option value="5">5</option></select><input class="in mono" id="key" placeholder="Key" style="width:100px"><button class="btn pri" id="ins">Insert</button><button class="btn" id="find">Search</button><button class="btn" id="rand">+10 random</button><button class="btn" id="clr">Clear</button></div><canvas id="bt" width="900" height="360"></canvas></div>
+  <div class="grid" style="align-content:start"><div class="panel"><h3><i class="fa-solid fa-circle-info"></i> Properties</h3><div class="kv small" id="props"></div><p class="note" style="margin-top:10px">A B-tree of order m keeps at most m-1 keys per node. Inserting into a full node splits it and promotes the middle key, so every leaf stays at the same depth.</p></div><div class="panel"><h3><i class="fa-solid fa-list"></i> Operation log</h3><div class="log" id="blog"></div></div></div></div></div>
+ <div class="tabpane" id="t-hs"><div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
+  <div class="panel"><div class="row" style="margin-bottom:12px"><label class="small muted">Size</label><input class="in" type="number" id="hsz" value="13" min="5" max="31" style="width:70px"><select class="in" id="meth" style="width:auto"><option value="lin">Linear probing</option><option value="quad">Quadratic probing</option><option value="dbl">Double hashing</option><option value="chain">Separate chaining</option></select><input class="in mono" id="hk" placeholder="Key" style="width:100px"><button class="btn pri" id="hins">Insert</button><button class="btn" id="hfind">Search</button><button class="btn" id="hrand">+5 random</button><button class="btn" id="hclr">Clear</button></div><div class="slots" id="slots"></div></div>
+  <div class="grid" style="align-content:start"><div class="panel"><h3><i class="fa-solid fa-gauge"></i> Statistics</h3><div class="grid g2" style="gap:10px"><div class="kpi"><span>Load factor</span><b id="lf">0</b></div><div class="kpi"><span>Avg probes per insert</span><b id="ap">0</b></div></div><p class="muted small" id="hform" style="margin-top:10px"></p></div><div class="panel"><h3><i class="fa-solid fa-list"></i> Probe sequence</h3><div class="log" id="hlog"></div></div></div></div></div>
+</main>
+<footer class="foot">Built by <a href="https://deekshith-r.github.io/">Deekshith R</a>, Assistant Professor, Information Science &amp; Engineering, GM University. Source on <a href="https://github.com/deekshith-r/Projects/tree/main/apps/file-structures-visualizer">GitHub</a>.</footer>
+<script src="../shared/app.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.tabpane').forEach(function(p){p.classList.toggle('on',p.id==='t-'+b.dataset.t)});if(b.dataset.t==='bt')draw()}});
+/* B-tree */
+var root=null,M=4,hl=null,hlKey=null,splits=0;
+function node(leaf){return{keys:[],kids:[],leaf:leaf}}
+function log(t){var d=document.createElement('div');d.innerHTML=t;$('blog').prepend(d)}
+function insert(k){if(!root){root=node(true);root.keys.push(k);return}if(search(root,k)){log('Key '+k+' already present, ignored');return}
+ var res=ins(root,k);if(res){var r=node(false);r.keys=[res.mid];r.kids=[root,res.right];root=r;log('<b>Root split</b>: '+res.mid+' becomes the new root, height grows')}}
+function ins(n,k){var i=0;while(i<n.keys.length&&k>n.keys[i])i++;if(n.leaf)n.keys.splice(i,0,k);else{var r=ins(n.kids[i],k);if(r){n.keys.splice(i,0,r.mid);n.kids.splice(i+1,0,r.right)}}
+ if(n.keys.length>M-1){var m=Math.floor((n.keys.length-1)/2),right=node(n.leaf);right.keys=n.keys.slice(m+1);var mid=n.keys[m];n.keys=n.keys.slice(0,m);if(!n.leaf){right.kids=n.kids.slice(m+1);n.kids=n.kids.slice(0,m+1)}splits++;log('Split ['+n.keys.concat([mid],right.keys).join(', ')+'] and promote '+mid);return{mid:mid,right:right}}return null}
+function search(n,k,path){path=path||[];if(!n)return null;path.push(n);var i=0;while(i<n.keys.length&&k>n.keys[i])i++;if(i<n.keys.length&&n.keys[i]===k)return path;if(n.leaf)return null;return search(n.kids[i],k,path)}
+function height(n){return n?1+(n.leaf?0:height(n.kids[0])):0}function count(n){return n?n.keys.length+(n.leaf?0:n.kids.reduce(function(s,c){return s+count(c)},0)):0}function nodes(n){return n?1+(n.leaf?0:n.kids.reduce(function(s,c){return s+nodes(c)},0)):0}
+var cv=$('bt'),x=cv.getContext('2d');
+function draw(){var W=cv.width,h=height(root);cv.height=Math.max(300,h*100+40);var H=cv.height;x.clearRect(0,0,W,H);if(!root){x.fillStyle=DR.css('--muted');x.font='14px Inter,sans-serif';x.fillText('Empty tree. Insert a key to begin.',20,30);props();return}
+ var levels=[];(function walk(n,d){(levels[d]=levels[d]||[]).push(n);if(!n.leaf)n.kids.forEach(function(c){walk(c,d+1)})})(root,0);
+ var KW=30,pos=new Map();levels.forEach(function(lv,d){var widths=lv.map(function(n){return n.keys.length*KW+8}),tot=widths.reduce(function(a,b){return a+b},0)+(lv.length-1)*18,sx=Math.max(8,(W-tot)/2);lv.forEach(function(n,i){pos.set(n,{x:sx,y:24+d*100,w:widths[i]});sx+=widths[i]+18})});
+ levels.forEach(function(lv){lv.forEach(function(n){if(n.leaf)return;var p=pos.get(n);n.kids.forEach(function(c,i){var q=pos.get(c);x.strokeStyle=hl&&hl.indexOf(n)>=0&&hl.indexOf(c)>=0?DR.css('--amber'):DR.css('--line');x.lineWidth=hl&&hl.indexOf(c)>=0?3:1.5;x.beginPath();x.moveTo(p.x+4+i*KW,p.y+30);x.lineTo(q.x+q.w/2,q.y);x.stroke()})})});
+ pos.forEach(function(p,n){var on=hl&&hl.indexOf(n)>=0;x.fillStyle=on?'rgba(245,158,11,.18)':DR.css('--panel2');x.strokeStyle=on?DR.css('--amber'):DR.css('--cyan');x.lineWidth=on?2.5:1.5;x.beginPath();x.roundRect?x.roundRect(p.x,p.y,p.w,30,8):x.rect(p.x,p.y,p.w,30);x.fill();x.stroke();
+  n.keys.forEach(function(k,i){x.fillStyle=k===hlKey&&on?DR.css('--green'):DR.css('--text');x.font='600 14px ui-monospace,Consolas,monospace';x.textAlign='center';x.fillText(k,p.x+4+i*KW+KW/2,p.y+20);if(i)x.fillStyle=DR.css('--line'),x.fillRect(p.x+4+i*KW,p.y+6,1,18)})});x.textAlign='left';props()}
+function props(){$('props').innerHTML='Keys: <b>'+count(root)+'</b> &nbsp; Nodes: <b>'+nodes(root)+'</b> &nbsp; Height: <b>'+height(root)+'</b> &nbsp; Splits: <b>'+splits+'</b><br>Max keys per node: <b>'+(M-1)+'</b>, min children of internal node: <b>'+Math.ceil(M/2)+'</b>'}
+function key(){var v=parseInt($('key').value,10);if(isNaN(v)){DR.toast('Enter a whole number');return null}$('key').value='';$('key').focus();return v}
+$('ins').onclick=function(){var k=key();if(k===null)return;hl=null;insert(k);log('Inserted '+k);draw()};
+$('key').onkeydown=function(e){if(e.key==='Enter')$('ins').click()};
+$('find').onclick=function(){var k=key();if(k===null)return;var p=search(root,k);hl=p||[];hlKey=k;log(p?'Found '+k+' after reading <b>'+p.length+'</b> node(s) (disk accesses)':'Key '+k+' not found');draw();setTimeout(function(){hl=null;draw()},2500)};
+$('rand').onclick=function(){for(var i=0;i<10;i++)insert(1+Math.floor(Math.random()*99));log('Inserted 10 random keys');hl=null;draw()};
+$('clr').onclick=function(){root=null;splits=0;$('blog').innerHTML='';draw()};
+$('ord').onchange=function(){var all=[];(function walk(n){if(!n)return;all=all.concat(n.keys);if(!n.leaf)n.kids.forEach(walk)})(root);M=+this.value;root=null;splits=0;all.forEach(insert);log('Rebuilt with order '+M);draw()};
+[10,20,5,6,12,30,7,17,3,25,40,15].forEach(insert);draw();
+/* Hashing */
+var T=[],probesTot=0,ins2=0;
+function hsize(){return+$('hsz').value}
+function reset2(){T=new Array(hsize()).fill(null);if($('meth').value==='chain')T=T.map(function(){return[]});probesTot=0;ins2=0;$('hlog').innerHTML='';render2()}
+function h1(k){return k%hsize()}function h2(k){var p=7;return p-(k%p)}
+function seq(k,i){var m=hsize();return $('meth').value==='lin'?(h1(k)+i)%m:$('meth').value==='quad'?(h1(k)+i*i)%m:(h1(k)+i*h2(k))%m}
+function hlog(t){var d=document.createElement('div');d.innerHTML=t;$('hlog').prepend(d)}
+function flash(ids,hit){render2();ids.forEach(function(i){var s=$('slots').children[i];if(s)s.classList.add('probe')});if(hit!=null){var s=$('slots').children[hit];s.classList.remove('probe');s.classList.add('hit')}}
+function hinsert(k){var m=hsize();if($('meth').value==='chain'){var b=h1(k);if(T[b].indexOf(k)>=0)return hlog(k+' already present');T[b].push(k);probesTot+=T[b].length;ins2++;hlog('h('+k+') = '+k+' mod '+m+' = '+b+', appended to chain of length '+T[b].length);flash([],b);return}
+ var tried=[];for(var i=0;i<m;i++){var s=seq(k,i);tried.push(s);if(T[s]===k)return hlog(k+' already present');if(T[s]===null){T[s]=k;probesTot+=i+1;ins2++;hlog('Insert '+k+': probes '+tried.join(' > ')+' ('+(i+1)+' probe'+(i?'s':'')+')');flash(tried.slice(0,-1),s);return}}
+ hlog('<span style="color:var(--red)">Could not place '+k+': '+($('meth').value==='quad'?'quadratic probing may miss free slots when the table is over half full':'table full')+'</span>')}
+function hsearch(k){var m=hsize();if($('meth').value==='chain'){var b=h1(k),i=T[b].indexOf(k);hlog(i>=0?'Found '+k+' in bucket '+b+' after '+(i+1)+' comparison(s)':k+' not in bucket '+b);flash([],i>=0?b:null);return}
+ var tried=[];for(var j=0;j<m;j++){var s=seq(k,j);tried.push(s);if(T[s]===k){hlog('Found '+k+' at slot '+s+' after '+(j+1)+' probe(s)');flash(tried.slice(0,-1),s);return}if(T[s]===null)break}hlog(k+' not found after '+tried.length+' probe(s)');flash(tried,null)}
+function render2(){var m=hsize(),ch=$('meth').value==='chain',used=ch?T.reduce(function(s,b){return s+b.length},0):T.filter(function(v){return v!==null}).length;
+ $('slots').innerHTML=T.map(function(v,i){return'<div class="slot"><small>slot '+i+'</small>'+(ch?'<div class="ch">'+(v.length?v.join(' → '):'-')+'</div>':'<b>'+(v===null?'':v)+'</b>')+'</div>'}).join('');
+ $('lf').textContent=(used/m).toFixed(2);$('ap').textContent=ins2?(probesTot/ins2).toFixed(2):'0';
+ $('hform').innerHTML=$('meth').value==='lin'?'h(k, i) = (k mod m + i) mod m. Suffers primary clustering.':$('meth').value==='quad'?'h(k, i) = (k mod m + i²) mod m. Reduces primary clustering.':$('meth').value==='dbl'?'h(k, i) = (k mod m + i x h2(k)) mod m, with h2(k) = 7 - (k mod 7).':'Each slot holds a linked list; load factor can exceed 1.'}
+function hkey(){var v=parseInt($('hk').value,10);if(isNaN(v)||v<0){DR.toast('Enter a non-negative whole number');return null}$('hk').value='';return v}
+$('hins').onclick=function(){var k=hkey();if(k!==null)hinsert(k)};$('hk').onkeydown=function(e){if(e.key==='Enter')$('hins').click()};
+$('hfind').onclick=function(){var k=hkey();if(k!==null)hsearch(k)};$('hrand').onclick=function(){for(var i=0;i<5;i++)hinsert(Math.floor(Math.random()*200))};
+$('hclr').onclick=reset2;$('meth').onchange=reset2;$('hsz').onchange=reset2;
+document.addEventListener('themechange',draw);reset2();[18,41,22,44,59,32,31,73].forEach(hinsert);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Management System | Deekshith R</title>
+<meta name="description" content="Full library management web app: catalogue, members, issue and return with due dates and fines, search, analytics charts and JSON backup, stored locally in the browser.">
+<meta name="author" content="Deekshith R">
+<meta property="og:title" content="Library Management System | Deekshith R">
+<meta property="og:description" content="Full library management web app: catalogue, members, issue and return with due dates and fines, search, analytics charts and JSON backup, stored locally in the browser.">
+<script>try{var t=localStorage.getItem('dr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../shared/app.css">
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kpi b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover{width:34px;height:46px;border-radius:5px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;font-family:Poppins,sans-serif;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.bars div{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+.bars span.n{width:120px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars i{height:10px;border-radius:6px;background:var(--grad);display:block;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--text);padding:22px;width:min(460px,92vw);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(2,6,23,.55);backdrop-filter:blur(3px)}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+ <a class="back" href="https://deekshith-r.github.io/Projects/#projects"><i class="fa-solid fa-arrow-left"></i><span>Projects</span></a>
+ <div class="ttl">Library Management System<small>Catalogue, circulation, fines and analytics</small></div>
+ <button class="theme-btn" aria-label="Toggle light and dark theme" title="Toggle theme"><i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i></button>
+</div></header>
+<main class="wrap">
+ <section class="hero-mini fade"><span class="kick"><i class="fa-solid fa-book"></i> Academic project, rebuilt</span>
+  <h1>Library <span class="grad">Management</span> System</h1>
+  <p>The original was a Python console program. This version runs in the browser: a book catalogue with copies, member records, issue and return with 14-day due dates, overdue fines (Rs 2 per day), live search, analytics and JSON backup. Data stays in your browser's local storage, and you can reset it to the sample library at any time.</p></section>
+ <div class="kpis fade" style="--d:.05s"><div class="kpi"><b id="kB">0</b><span>Titles in catalogue</span></div><div class="kpi"><b id="kA">0</b><span>Copies available</span></div><div class="kpi"><b id="kI">0</b><span>Books on loan</span></div><div class="kpi"><b id="kO">0</b><span>Overdue loans</span></div></div>
+ <div class="tabs fade" style="--d:.1s"><button class="on" data-t="cat"><i class="fa-solid fa-book-open"></i> Catalogue</button><button data-t="mem"><i class="fa-solid fa-users"></i> Members</button><button data-t="loan"><i class="fa-solid fa-right-left"></i> Circulation</button><button data-t="stat"><i class="fa-solid fa-chart-simple"></i> Analytics</button></div>
+ <div class="tabpane on" id="t-cat"><div class="panel">
+  <div class="row" style="margin-bottom:12px"><input class="in" id="q" placeholder="Search by title, author, ISBN or subject" style="flex:1;min-width:200px"><select class="in" id="fsub" style="width:auto"></select><button class="btn pri" id="addB"><i class="fa-solid fa-plus"></i> Add book</button></div>
+  <div class="scroll"><table class="tb"><thead><tr><th></th><th>Title</th><th>Author</th><th>Subject</th><th>ISBN</th><th>Available</th><th></th></tr></thead><tbody id="books"></tbody></table></div></div></div>
+ <div class="tabpane" id="t-mem"><div class="panel">
+  <div class="row" style="margin-bottom:12px"><input class="in" id="qm" placeholder="Search members" style="flex:1"><button class="btn pri" id="addM"><i class="fa-solid fa-user-plus"></i> Add member</button></div>
+  <div class="scroll"><table class="tb"><thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Books held</th><th>Fines due</th><th></th></tr></thead><tbody id="mems"></tbody></table></div></div></div>
+ <div class="tabpane" id="t-loan"><div class="grid side">
+  <div class="panel"><h3><i class="fa-solid fa-arrow-right-from-bracket"></i> Issue a book</h3>
+   <label class="lb">Member</label><select class="in" id="iM"></select><label class="lb">Book</label><select class="in" id="iB"></select>
+   <label class="lb">Issue date</label><input type="date" class="in" id="iD">
+   <button class="btn pri" id="issue" style="margin-top:14px;width:100%"><i class="fa-solid fa-check"></i> Issue (due in 14 days)</button>
+   <p class="note" style="margin-top:14px">Rules: students may hold 3 books and faculty 6. A member with unpaid fines over Rs 50 cannot borrow.</p></div>
+  <div class="panel"><h3><i class="fa-solid fa-list-check"></i> Active and past loans</h3><div class="scroll"><table class="tb"><thead><tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="loans"></tbody></table></div></div></div></div>
+ <div class="tabpane" id="t-stat"><div class="grid g2">
+  <div class="panel"><h3><i class="fa-solid fa-fire"></i> Most borrowed titles</h3><div class="bars" id="top"></div></div>
+  <div class="panel"><h3><i class="fa-solid fa-layer-group"></i> Catalogue by subject</h3><canvas id="pie" width="420" height="260"></canvas></div>
+  <div class="panel"><h3><i class="fa-solid fa-database"></i> Backup and restore</h3><p class="muted small">Export everything as JSON, or restore from a file exported earlier.</p><div class="row" style="margin-top:12px"><button class="btn" id="exp"><i class="fa-solid fa-download"></i> Export JSON</button><label class="btn"><i class="fa-solid fa-upload"></i> Import<input type="file" id="imp" accept=".json" hidden></label><button class="btn danger" id="reset"><i class="fa-solid fa-rotate-left"></i> Reset sample data</button></div></div>
+  <div class="panel"><h3><i class="fa-solid fa-indian-rupee-sign"></i> Fines summary</h3><div id="fines" class="muted"></div></div>
+ </div></div>
+</main>
+<dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
+<footer class="foot">Built by <a href="https://deekshith-r.github.io/">Deekshith R</a>, Assistant Professor, Information Science &amp; Engineering, GM University. Source on <a href="https://github.com/deekshith-r/Library-Management-System">GitHub</a>.</footer>
+<script src="../shared/app.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},K='dr-library-v1',DAY=864e5,FINE=2;
+function today(){var d=new Date();d.setHours(0,0,0,0);return d}
+function iso(d){return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function sample(){var b=[['Computer Networking: A Top-Down Approach','Kurose and Ross','Networks','9780133594140',4],['Data Communications and Networking','Behrouz Forouzan','Networks','9780073376226',3],['File Structures: An Object-Oriented Approach','Folk, Zoellick and Riccardi','File Structures','9780201874013',3],['Mining of Massive Datasets','Leskovec, Rajaraman and Ullman','Big Data','9781108476348',2],['Designing Data-Intensive Applications','Martin Kleppmann','Data Engineering','9781449373320',3],['Deep Learning','Goodfellow, Bengio and Courville','AI','9780262035613',2],['Hands-On Machine Learning','Aurelien Geron','AI','9781098125974',3],['Streaming Systems','Akidau, Chernyak and Lax','Data Engineering','9781491983874',2],['Introduction to Algorithms','Cormen et al.','Algorithms','9780262046305',4],['Operating System Concepts','Silberschatz et al.','Systems','9781119800361',3]];
+ var m=[['Ananya Rao','Student'],['Kiran Kumar','Student'],['Meghana S','Student'],['Rahul Patil','Faculty'],['Sneha Gowda','Student']];
+ var t=today().getTime();
+ return{books:b.map(function(x,i){return{id:'B'+(101+i),title:x[0],author:x[1],subject:x[2],isbn:x[3],copies:x[4]}}),
+  members:m.map(function(x,i){return{id:'M'+(201+i),name:x[0],type:x[1],paid:0}}),
+  loans:[{id:1,book:'B101',mem:'M201',issued:t-20*DAY,due:t-6*DAY,ret:null},{id:2,book:'B106',mem:'M204',issued:t-5*DAY,due:t+9*DAY,ret:null},{id:3,book:'B105',mem:'M202',issued:t-30*DAY,due:t-16*DAY,ret:t-12*DAY},{id:4,book:'B101',mem:'M203',issued:t-40*DAY,due:t-26*DAY,ret:t-27*DAY},{id:5,book:'B104',mem:'M205',issued:t-3*DAY,due:t+11*DAY,ret:null},{id:6,book:'B105',mem:'M201',issued:t-10*DAY,due:t+4*DAY,ret:null}],seq:7}}
+var db=DR.load(K,null)||sample();function save(){DR.save(K,db);render()}
+function book(id){return db.books.find(function(b){return b.id===id})}function mem(id){return db.members.find(function(m){return m.id===id})}
+function out(id){return db.loans.filter(function(l){return l.book===id&&!l.ret}).length}
+function fineOf(l){var end=l.ret||today().getTime();return Math.max(0,Math.floor((end-l.due)/DAY))*FINE}
+function dues(mid){return db.loans.filter(function(l){return l.mem===mid}).reduce(function(s,l){return s+fineOf(l)},0)-(mem(mid).paid||0)}
+var colors=['#38bdf8','#818cf8','#c084fc','#34d399','#f59e0b','#f472b6','#22d3ee','#a3e635'];
+function subjColor(s){var subs=[...new Set(db.books.map(function(b){return b.subject}))];return colors[subs.indexOf(s)%colors.length]}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function render(){
+ var avail=db.books.reduce(function(s,b){return s+b.copies-out(b.id)},0),active=db.loans.filter(function(l){return!l.ret});
+ $('kB').textContent=db.books.length;$('kA').textContent=avail;$('kI').textContent=active.length;$('kO').textContent=active.filter(function(l){return l.due<today().getTime()}).length;
+ var subs=[...new Set(db.books.map(function(b){return b.subject}))].sort();var cur=$('fsub').value;$('fsub').innerHTML='<option value="">All subjects</option>'+subs.map(function(s){return'<option>'+esc(s)+'</option>'}).join('');$('fsub').value=cur;
+ var q=$('q').value.toLowerCase();
+ $('books').innerHTML=db.books.filter(function(b){return(!$('fsub').value||b.subject===$('fsub').value)&&(b.title+b.author+b.isbn+b.subject).toLowerCase().indexOf(q)>=0}).map(function(b){var a=b.copies-out(b.id);
+  return'<tr><td><div class="cover" style="background:'+subjColor(b.subject)+'">'+esc(b.title[0])+'</div></td><td><b>'+esc(b.title)+'</b><div class="muted small">'+b.id+'</div></td><td>'+esc(b.author)+'</td><td>'+esc(b.subject)+'</td><td class="mono small">'+esc(b.isbn)+'</td><td><span class="chip '+(a?'ok':'bad')+'">'+a+' of '+b.copies+'</span></td><td><button class="btn sm" data-eb="'+b.id+'"><i class="fa-solid fa-pen"></i></button> <button class="btn sm danger" data-db="'+b.id+'"><i class="fa-solid fa-trash"></i></button></td></tr>'}).join('')||'<tr><td colspan="7" class="muted">No books match.</td></tr>';
+ var qm=$('qm').value.toLowerCase();
+ $('mems').innerHTML=db.members.filter(function(m){return(m.name+m.id).toLowerCase().indexOf(qm)>=0}).map(function(m){var held=db.loans.filter(function(l){return l.mem===m.id&&!l.ret}).length,f=dues(m.id);
+  return'<tr><td class="mono">'+m.id+'</td><td><b>'+esc(m.name)+'</b></td><td>'+m.type+'</td><td>'+held+' / '+(m.type==='Faculty'?6:3)+'</td><td>'+(f>0?'<span class="chip bad">Rs '+f+'</span>':'<span class="chip ok">Clear</span>')+'</td><td>'+(f>0?'<button class="btn sm" data-pay="'+m.id+'">Collect fine</button> ':'')+'<button class="btn sm danger" data-dm="'+m.id+'"><i class="fa-solid fa-trash"></i></button></td></tr>'}).join('');
+ $('iM').innerHTML=db.members.map(function(m){return'<option value="'+m.id+'">'+m.id+' - '+esc(m.name)+'</option>'}).join('');
+ $('iB').innerHTML=db.books.filter(function(b){return b.copies-out(b.id)>0}).map(function(b){return'<option value="'+b.id+'">'+esc(b.title)+'</option>'}).join('');
+ $('loans').innerHTML=db.loans.slice().sort(function(a,b){return(!!a.ret)-(!!b.ret)||b.issued-a.issued}).map(function(l){var b=book(l.book),m=mem(l.mem);if(!b||!m)return'';var f=fineOf(l),st=l.ret?'<span class="chip">Returned'+(f?' (fine Rs '+f+')':'')+'</span>':l.due<today().getTime()?'<span class="chip bad">Overdue, Rs '+f+'</span>':'<span class="chip ok">On loan</span>';
+  return'<tr><td>'+esc(b.title)+'</td><td>'+esc(m.name)+'</td><td>'+iso(new Date(l.issued))+'</td><td>'+iso(new Date(l.due))+'</td><td>'+st+'</td><td>'+(l.ret?'':'<button class="btn sm" data-ret="'+l.id+'">Return</button>')+'</td></tr>'}).join('');
+ var cnt={};db.loans.forEach(function(l){cnt[l.book]=(cnt[l.book]||0)+1});var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,6),mx=cnt[top[0]]||1;
+ $('top').innerHTML=top.map(function(id){var b=book(id);return b?'<div><span class="n">'+esc(b.title)+'</span><i style="width:'+(cnt[id]/mx*60)+'%"></i><b>'+cnt[id]+'</b></div>':''}).join('')||'<p class="muted">No loans yet.</p>';
+ var total=db.loans.reduce(function(s,l){return s+fineOf(l)},0),paid=db.members.reduce(function(s,m){return s+(m.paid||0)},0);$('fines').innerHTML='Total fines raised: <b>Rs '+total+'</b><br>Collected: <b>Rs '+paid+'</b><br>Outstanding: <b>Rs '+(total-paid)+'</b>';
+ pie(subs)}
+function pie(subs){var c=$('pie'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);var counts=subs.map(function(s){return db.books.filter(function(b){return b.subject===s}).length}),tot=counts.reduce(function(a,b){return a+b},0),a=-Math.PI/2;
+ counts.forEach(function(n,i){var s=n/tot*Math.PI*2;x.beginPath();x.moveTo(110,130);x.arc(110,130,95,a,a+s);x.closePath();x.fillStyle=subjColor(subs[i]);x.fill();a+=s});
+ x.beginPath();x.arc(110,130,52,0,7);x.fillStyle=DR.css('--bg2');x.fill();x.fillStyle=DR.css('--text');x.font='600 22px Poppins,sans-serif';x.textAlign='center';x.fillText(tot,110,138);x.textAlign='left';
+ x.font='13px Inter,sans-serif';subs.forEach(function(s,i){x.fillStyle=subjColor(s);x.fillRect(230,30+i*26,12,12);x.fillStyle=DR.css('--text');x.fillText(s+' ('+counts[i]+')',250,41+i*26)})}
+function form(html,onok){$('dform').innerHTML=html+'<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="ok">Save</button></div>';$('dlg').showModal();$('dlg').onclose=function(){if($('dlg').returnValue==='ok')onok(new FormData($('dform')))}}
+$('addB').onclick=function(){bookForm()};
+function bookForm(b){b=b||{};form('<h3>'+(b.id?'Edit':'Add')+' book</h3><label class="lb">Title</label><input class="in" name="title" required value="'+esc(b.title||'')+'"><label class="lb">Author</label><input class="in" name="author" required value="'+esc(b.author||'')+'"><div class="grid g2" style="gap:10px"><div><label class="lb">Subject</label><input class="in" name="subject" value="'+esc(b.subject||'General')+'"></div><div><label class="lb">Copies</label><input class="in" name="copies" type="number" min="1" value="'+(b.copies||1)+'"></div></div><label class="lb">ISBN</label><input class="in" name="isbn" value="'+esc(b.isbn||'')+'">',function(f){
+ var o={title:f.get('title').trim(),author:f.get('author').trim(),subject:f.get('subject').trim()||'General',isbn:f.get('isbn').trim(),copies:Math.max(out(b.id)||1,+f.get('copies')||1)};if(!o.title)return;
+ if(b.id)Object.assign(b,o);else{o.id='B'+(101+db.books.length+Math.floor(Math.random()*900));db.books.push(o)}save();DR.toast('Book saved')})}
+$('addM').onclick=function(){form('<h3>Add member</h3><label class="lb">Full name</label><input class="in" name="name" required><label class="lb">Type</label><select class="in" name="type"><option>Student</option><option>Faculty</option></select>',function(f){var n=f.get('name').trim();if(!n)return;db.members.push({id:'M'+(201+db.members.length+Math.floor(Math.random()*900)),name:n,type:f.get('type'),paid:0});save();DR.toast('Member added')})};
+$('issue').onclick=function(){var m=mem($('iM').value),b=book($('iB').value);if(!m||!b)return DR.toast('Choose a member and an available book');
+ var held=db.loans.filter(function(l){return l.mem===m.id&&!l.ret}).length,lim=m.type==='Faculty'?6:3;if(held>=lim)return DR.toast(m.name+' already holds '+lim+' books');if(dues(m.id)>50)return DR.toast('Unpaid fines above Rs 50: collect first');
+ var d=$('iD').value?new Date($('iD').value+'T00:00:00').getTime():today().getTime();db.loans.push({id:db.seq++,book:b.id,mem:m.id,issued:d,due:d+14*DAY,ret:null});save();DR.toast('Issued, due '+iso(new Date(d+14*DAY)))};
+document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var d=t.dataset;
+ if(d.ret){var l=db.loans.find(function(x){return x.id==d.ret});l.ret=today().getTime();save();DR.toast(fineOf(l)?'Returned late: fine Rs '+fineOf(l):'Returned on time')}
+ if(d.eb)bookForm(book(d.eb));
+ if(d.db){if(out(d.db))return DR.toast('Copies are on loan, cannot delete');db.books=db.books.filter(function(b){return b.id!==d.db});save()}
+ if(d.dm){if(db.loans.some(function(l){return l.mem===d.dm&&!l.ret}))return DR.toast('Member holds books');db.members=db.members.filter(function(m){return m.id!==d.dm});save()}
+ if(d.pay){var m=mem(d.pay);m.paid=(m.paid||0)+dues(m.id);save();DR.toast('Fine collected')}});
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.tabpane').forEach(function(p){p.classList.toggle('on',p.id==='t-'+b.dataset.t)})}});
+['q','qm'].forEach(function(i){$(i).oninput=render});$('fsub').onchange=render;$('iD').value=iso(today());
+$('exp').onclick=function(){DR.download('library-backup.json',JSON.stringify(db,null,2),'application/json')};
+$('imp').onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var d=JSON.parse(t);if(!d.books||!d.members||!d.loans)throw 0;db=d;save();DR.toast('Library restored')}).catch(function(){DR.toast('Not a valid backup file')})};
+$('reset').onclick=function(){db=sample();save();DR.toast('Sample library restored')};
+document.addEventListener('themechange',render);render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Auth Portal | Deekshith R</title>
+<meta name="description" content="Animated authentication interface with sign in, sign up and password reset flows, live validation, password strength scoring, PBKDF2 password hashing with the Web Crypto API and a mock one-time code step.">
+<meta name="author" content="Deekshith R">
+<meta property="og:title" content="Secure Auth Portal | Deekshith R">
+<meta property="og:description" content="Animated authentication interface with sign in, sign up and password reset flows, live validation, password strength scoring, PBKDF2 password hashing with the Web Crypto API and a mock one-time code step.">
+<script>try{var t=localStorage.getItem('dr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../shared/app.css">
+
+<style>
+.stage{display:grid;grid-template-columns:1.05fr 1fr;min-height:560px;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--panel)}
+.art{position:relative;background:linear-gradient(150deg,#0b1a36,#1e1b4b 60%,#3b0764);color:#e7eef8;padding:40px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.art canvas{position:absolute;inset:0;width:100%;height:100%}
+.art h2{position:relative;font-size:30px}.art p{position:relative;color:#c7d2fe;max-width:360px}
+.forms{padding:40px;position:relative;overflow:hidden}
+.seg{display:flex;padding:4px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);margin-bottom:24px;position:relative}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--muted);position:relative;z-index:1;transition:color .3s}
+.seg button.on{color:#fff}
+.seg .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:9px;background:var(--grad);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.f{display:none}.f.on{display:block;animation:slideIn .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.fl{position:relative;margin-bottom:14px}
+.fl input{width:100%;padding:20px 42px 8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--input);transition:.25s}
+.fl label{position:absolute;left:14px;top:15px;color:var(--muted);pointer-events:none;transition:.2s;font-size:15px}
+.fl input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 20%,transparent)}
+.fl input:focus+label,.fl input:not(:placeholder-shown)+label{top:5px;font-size:11.5px;color:var(--cyan)}
+.fl .eye{position:absolute;right:12px;top:15px;cursor:pointer;color:var(--muted);background:none;border:0}
+.fl.err input{border-color:var(--red);animation:shake .35s}
+.fl .msg{font-size:12px;color:var(--red);min-height:16px;margin-top:3px}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.str{display:flex;gap:5px;margin:-6px 0 12px}.str i{flex:1;height:5px;border-radius:4px;background:var(--panel2);transition:background .3s}
+.rules{font-size:12.5px;color:var(--muted);margin-bottom:14px;columns:2}
+.rules div.ok{color:var(--green)}
+.otp{display:flex;gap:8px;justify-content:center;margin:18px 0}
+.otp input{width:46px;height:54px;text-align:center;font-size:22px;font-weight:700;border-radius:12px;border:1px solid var(--line);background:var(--input)}
+.otp input:focus{outline:none;border-color:var(--cyan)}
+.done{text-align:center;padding:30px 0}.done i{font-size:56px;color:var(--green);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.full{width:100%;margin-top:6px;padding:13px}
+@media(max-width:860px){.stage{grid-template-columns:1fr}.art{min-height:220px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+ <a class="back" href="https://deekshith-r.github.io/Projects/#projects"><i class="fa-solid fa-arrow-left"></i><span>Projects</span></a>
+ <div class="ttl">Secure Auth Portal<small>Sign in, sign up, reset and one-time code, with Web Crypto hashing</small></div>
+ <button class="theme-btn" aria-label="Toggle light and dark theme" title="Toggle theme"><i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i></button>
+</div></header>
+<main class="wrap">
+ <section class="hero-mini fade"><span class="kick"><i class="fa-solid fa-lock"></i> Web project, upgraded</span>
+  <h1>Secure <span class="grad">Auth</span> Portal</h1>
+  <p>A front-end authentication flow: sign in, sign up with live validation and strength scoring, password reset, and a one-time code step. Passwords are never stored in plain text: they are hashed with PBKDF2-SHA256 (150,000 iterations, random salt) through the Web Crypto API. This demo keeps accounts in your browser only; a production system would do this on a server.</p></section>
+ <div class="stage fade" style="--d:.05s">
+  <div class="art"><canvas id="bg"></canvas><h2>Welcome to the portal</h2><p>Try it: create an account, sign out, then sign in again. The one-time code is shown on screen because no email is sent in this demo.</p></div>
+  <div class="forms">
+   <div class="seg" id="seg"><span class="pill"></span><button class="on" data-f="in">Sign in</button><button data-f="up">Create account</button></div>
+   <form class="f on" id="f-in" novalidate>
+    <div class="fl"><input id="ie" type="email" placeholder=" " autocomplete="username"><label for="ie">Email address</label><div class="msg"></div></div>
+    <div class="fl"><input id="ip" type="password" placeholder=" " autocomplete="current-password"><label for="ip">Password</label><button type="button" class="eye"><i class="fa-regular fa-eye"></i></button><div class="msg"></div></div>
+    <div class="row" style="justify-content:space-between;margin:-4px 0 12px"><label class="small"><input type="checkbox" id="rem"> Remember me</label><a href="#" id="forgot" class="small">Forgot password?</a></div>
+    <button class="btn pri full" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Sign in</button>
+    <p class="muted small" style="margin-top:12px" id="lock"></p>
+   </form>
+   <form class="f" id="f-up" novalidate>
+    <div class="fl"><input id="un" placeholder=" " autocomplete="name"><label for="un">Full name</label><div class="msg"></div></div>
+    <div class="fl"><input id="ue" type="email" placeholder=" " autocomplete="email"><label for="ue">Email address</label><div class="msg"></div></div>
+    <div class="fl"><input id="up" type="password" placeholder=" " autocomplete="new-password"><label for="up">Password</label><button type="button" class="eye"><i class="fa-regular fa-eye"></i></button><div class="msg"></div></div>
+    <div class="str" id="str"><i></i><i></i><i></i><i></i></div>
+    <div class="rules" id="rules"><div data-r="len">12+ characters</div><div data-r="up">Upper and lower case</div><div data-r="num">A number</div><div data-r="sym">A symbol</div></div>
+    <div class="fl"><input id="uc" type="password" placeholder=" " autocomplete="new-password"><label for="uc">Confirm password</label><div class="msg"></div></div>
+    <button class="btn pri full" type="submit"><i class="fa-solid fa-user-plus"></i> Create account</button>
+   </form>
+   <form class="f" id="f-reset" novalidate>
+    <h3>Reset your password</h3><p class="muted small" style="margin:6px 0 16px">Enter your account email and we will "send" a six-digit code.</p>
+    <div class="fl"><input id="re" type="email" placeholder=" "><label for="re">Email address</label><div class="msg"></div></div>
+    <button class="btn pri full" type="submit">Send code</button><button class="btn full" type="button" data-back>Back to sign in</button>
+   </form>
+   <form class="f" id="f-otp" novalidate>
+    <h3>Enter the one-time code</h3><p class="muted small" style="margin-top:6px">Demo code: <b class="mono" id="code"></b> (expires in <span id="ttl">60</span>s)</p>
+    <div class="otp" id="otp"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"></div>
+    <div class="fl" id="npw" hidden><input id="np" type="password" placeholder=" "><label for="np">New password (12+ characters)</label><div class="msg"></div></div>
+    <button class="btn pri full" type="submit">Verify</button><button class="btn full" type="button" data-back>Cancel</button>
+   </form>
+   <div class="f" id="f-done"><div class="done"><i class="fa-solid fa-circle-check"></i><h2 style="margin-top:12px" id="hi">Signed in</h2><p class="muted" id="det"></p><button class="btn" id="out" style="margin-top:18px"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button></div></div>
+  </div>
+ </div>
+</main>
+<footer class="foot">Built by <a href="https://deekshith-r.github.io/">Deekshith R</a>, Assistant Professor, Information Science &amp; Engineering, GM University. Source on <a href="https://github.com/deekshith-r/Loginform">GitHub</a>.</footer>
+<script src="../shared/app.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},U=DR.load('dr-auth-users',{}),fails=0,lockUntil=0,otp=null,otpFor=null,otpMode=null,timer=null;
+function show(id){document.querySelectorAll('.f').forEach(function(f){f.classList.toggle('on',f.id==='f-'+id)})}
+function seg(f){var bs=$('seg').querySelectorAll('button');bs.forEach(function(b){b.classList.toggle('on',b.dataset.f===f)});$('seg').querySelector('.pill').style.transform=f==='up'?'translateX(100%)':'none';show(f)}
+$('seg').onclick=function(e){var b=e.target.closest('button');if(b)seg(b.dataset.f)};
+document.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){clearInterval(timer);seg('in')}});
+document.querySelectorAll('.eye').forEach(function(b){b.onclick=function(){var i=b.previousElementSibling.previousElementSibling;i.type=i.type==='password'?'text':'password';b.innerHTML='<i class="fa-regular fa-eye'+(i.type==='text'?'-slash':'')+'"></i>'}});
+function err(id,m){var w=$(id).parentNode;w.classList.toggle('err',!!m);w.querySelector('.msg').textContent=m||'';if(m){void w.offsetWidth}return!m}
+var emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function rules(p){return{len:p.length>=12,up:/[a-z]/.test(p)&&/[A-Z]/.test(p),num:/\d/.test(p),sym:/[^A-Za-z0-9]/.test(p)}}
+$('up').oninput=function(){var r=rules(this.value),n=0;Object.keys(r).forEach(function(k){if(r[k])n++;$('rules').querySelector('[data-r='+k+']').classList.toggle('ok',r[k])});var c=['var(--red)','var(--amber)','var(--cyan)','var(--green)'];$('str').querySelectorAll('i').forEach(function(i,k){i.style.background=k<n?c[n-1]:''})};
+function b64(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf)))}
+async function hash(pw,salt){var key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:salt,iterations:150000},key,256))}
+$('f-up').onsubmit=async function(e){e.preventDefault();var n=$('un').value.trim(),em=$('ue').value.trim().toLowerCase(),p=$('up').value,r=rules(p);
+ var ok=err('un',n.length<2?'Please enter your name':'')&err('ue',!emailRe.test(em)?'Enter a valid email':U[em]?'An account with this email exists':'')&err('up',!(r.len&&r.up&&r.num&&r.sym)?'Meet all four rules below':'')&err('uc',$('uc').value!==p?'Passwords do not match':'');
+ if(!ok)return;var salt=crypto.getRandomValues(new Uint8Array(16));U[em]={name:n,salt:b64(salt),hash:await hash(p,salt),created:Date.now()};DR.save('dr-auth-users',U);this.reset();$('up').oninput.call($('up'));DR.toast('Account created. Verify with the code.');startOtp(em,'verify')};
+$('f-in').onsubmit=async function(e){e.preventDefault();if(Date.now()<lockUntil)return;var em=$('ie').value.trim().toLowerCase(),p=$('ip').value;
+ if(!(err('ie',!emailRe.test(em)?'Enter a valid email':'')&err('ip',!p?'Enter your password':'')))return;var u=U[em];
+ var good=u&&(await hash(p,Uint8Array.from(atob(u.salt),function(c){return c.charCodeAt(0)})))===u.hash;
+ if(!good){fails++;err('ip','Email or password is incorrect');if(fails>=3){lockUntil=Date.now()+30000;var t=setInterval(function(){var s=Math.ceil((lockUntil-Date.now())/1000);$('lock').textContent=s>0?'Too many attempts. Try again in '+s+'s.':'';if(s<=0){clearInterval(t);fails=0}},250)}return}
+ fails=0;$('hi').textContent='Welcome, '+u.name.split(' ')[0];$('det').textContent='Signed in as '+em+'. Account created '+new Date(u.created).toLocaleDateString()+'.';show('done')};
+$('forgot').onclick=function(e){e.preventDefault();show('reset')};
+$('f-reset').onsubmit=function(e){e.preventDefault();var em=$('re').value.trim().toLowerCase();if(!err('re',!U[em]?'No account found for this email':''))return;startOtp(em,'reset')};
+function startOtp(em,mode){otpFor=em;otpMode=mode;var a=new Uint32Array(1);crypto.getRandomValues(a);otp=String(a[0]%1e6).padStart(6,'0');$('code').textContent=otp;$('npw').hidden=mode!=='reset';
+ document.querySelectorAll('#otp input').forEach(function(i){i.value=''});show('otp');setTimeout(function(){$('otp').querySelector('input').focus()},100);var left=60;$('ttl').textContent=left;clearInterval(timer);timer=setInterval(function(){left--;$('ttl').textContent=left;if(left<=0){clearInterval(timer);otp=null;$('code').textContent='expired'}},1000)}
+$('otp').addEventListener('input',function(e){var i=e.target;i.value=i.value.replace(/\D/g,'');if(i.value&&i.nextElementSibling)i.nextElementSibling.focus()});
+$('otp').addEventListener('keydown',function(e){if(e.key==='Backspace'&&!e.target.value&&e.target.previousElementSibling)e.target.previousElementSibling.focus()});
+$('otp').addEventListener('paste',function(e){var d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);if(!d)return;e.preventDefault();this.querySelectorAll('input').forEach(function(i,k){i.value=d[k]||''})});
+$('f-otp').onsubmit=async function(e){e.preventDefault();var v=[].map.call(document.querySelectorAll('#otp input'),function(i){return i.value}).join('');
+ if(!otp){DR.toast('Code expired. Start again.');return seg('in')}if(v!==otp){$('otp').animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300});return DR.toast('Incorrect code')}
+ if(otpMode==='reset'){var p=$('np').value;if(!err('np',p.length<12?'Use at least 12 characters':''))return;var salt=crypto.getRandomValues(new Uint8Array(16));U[otpFor].salt=b64(salt);U[otpFor].hash=await hash(p,salt);DR.save('dr-auth-users',U);DR.toast('Password updated. Sign in now.')}else DR.toast('Email verified. You can sign in.');
+ clearInterval(timer);$('ie').value=otpFor;seg('in')};
+$('out').onclick=function(){$('ip').value='';seg('in');DR.toast('Signed out')};
+var c=$('bg'),x=c.getContext('2d'),P=[];function rs(){c.width=c.offsetWidth;c.height=c.offsetHeight}rs();addEventListener('resize',rs);
+for(var i=0;i<60;i++)P.push({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.0012,vy:(Math.random()-.5)*.0012});
+(function loop(){x.clearRect(0,0,c.width,c.height);P.forEach(function(p){p.x=(p.x+p.vx+1)%1;p.y=(p.y+p.vy+1)%1});for(var i=0;i<P.length;i++){var a=P[i];x.fillStyle='rgba(165,180,252,.8)';x.beginPath();x.arc(a.x*c.width,a.y*c.height,1.6,0,7);x.fill();for(var j=i+1;j<P.length;j++){var b=P[j],d=Math.hypot((a.x-b.x)*c.width,(a.y-b.y)*c.height);if(d<110){x.strokeStyle='rgba(129,140,248,'+(1-d/110)*.35+')';x.beginPath();x.moveTo(a.x*c.width,a.y*c.height);x.lineTo(b.x*c.width,b.y*c.height);x.stroke()}}}requestAnimationFrame(loop)})();
+})();
+</script>
+</body>
+</html>

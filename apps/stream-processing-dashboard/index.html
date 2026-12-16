@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real-Time Stream Processing Dashboard | Deekshith R</title>
+<meta name="description" content="Live stream processing demo for Real-Time Data Processing: simulated IoT sensor events, tumbling and sliding windows, watermarks and late events, z-score anomaly detection, throughput and latency metrics.">
+<meta name="author" content="Deekshith R">
+<meta property="og:title" content="Real-Time Stream Processing Dashboard | Deekshith R">
+<meta property="og:description" content="Live stream processing demo for Real-Time Data Processing: simulated IoT sensor events, tumbling and sliding windows, watermarks and late events, z-score anomaly detection, throughput and latency metrics.">
+<script>try{var t=localStorage.getItem('dr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../shared/app.css">
+
+<style>
+.kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kp .kpi b{font-size:20px;font-variant-numeric:tabular-nums}
+#ch,#wn{width:100%;border-radius:12px;border:1px solid var(--line)}
+.ev{font-family:ui-monospace,Consolas,monospace;font-size:12px;height:250px;overflow:hidden}
+.ev div{padding:3px 0;border-bottom:1px dashed var(--line);animation:fadeUp .25s}
+.ev .late{color:var(--amber)}.ev .anom{color:var(--red);font-weight:700}.ev .drop{color:var(--muted);text-decoration:line-through}
+@media(max-width:900px){.kp{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+ <a class="back" href="https://deekshith-r.github.io/Projects/#projects"><i class="fa-solid fa-arrow-left"></i><span>Projects</span></a>
+ <div class="ttl">Real-Time Stream Processing Dashboard<small>Windows, watermarks, late events and anomaly detection</small></div>
+ <button class="theme-btn" aria-label="Toggle light and dark theme" title="Toggle theme"><i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i></button>
+</div></header>
+<main class="wrap">
+ <section class="hero-mini fade"><span class="kick"><i class="fa-solid fa-bolt"></i> Teaching tool, Real-Time Data Processing</span>
+  <h1>Stream Processing <span class="grad">Dashboard</span></h1>
+  <p>For my Real-Time Data Processing course: three simulated temperature sensors publish events. Some events arrive late (event time is earlier than processing time). The engine groups events into windows by <b>event time</b>, uses a watermark to decide when a window is complete, and flags anomalies with a rolling z-score.</p></section>
+ <div class="panel fade" style="--d:.05s;margin-bottom:18px"><div class="row">
+  <label class="small muted">Window</label><select class="in" id="wt" style="width:auto"><option value="tumble">Tumbling 5 s</option><option value="slide">Sliding 10 s every 2 s</option></select>
+  <label class="small muted">Events/s</label><input type="range" id="rate" min="2" max="40" value="12" style="width:110px">
+  <label class="small muted">Late %</label><input type="range" id="late" min="0" max="40" value="10" style="width:100px">
+  <label class="small muted">Allowed lateness</label><select class="in" id="wm" style="width:auto"><option value="1">1 s</option><option value="3" selected>3 s</option><option value="6">6 s</option></select>
+  <span style="flex:1"></span><button class="btn" id="spike"><i class="fa-solid fa-fire"></i> Inject spike</button><button class="btn pri" id="pause"><i class="fa-solid fa-pause"></i> Pause</button></div></div>
+ <div class="kp fade" style="--d:.1s"><div class="kpi"><span>Throughput</span><b id="tp">0</b></div><div class="kpi"><span>Events processed</span><b id="np">0</b></div><div class="kpi"><span>Late but accepted</span><b id="nl">0</b></div><div class="kpi"><span>Dropped (too late)</span><b id="nd">0</b></div><div class="kpi"><span>Anomalies</span><b id="na">0</b></div></div>
+ <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
+  <div class="grid"><div class="panel fade" style="--d:.15s"><h3><i class="fa-solid fa-wave-square"></i> Raw events by sensor (event time)</h3><canvas id="ch" width="820" height="260"></canvas></div>
+   <div class="panel fade" style="--d:.2s"><h3><i class="fa-solid fa-table-columns"></i> Window aggregates (average temperature)</h3><canvas id="wn" width="820" height="200"></canvas><p class="muted small">Bars turn solid once the watermark passes the window end and the result is emitted. Hatched bars are still open.</p></div></div>
+  <div class="panel fade" style="--d:.25s"><h3><i class="fa-solid fa-stream"></i> Event log</h3><div class="ev" id="ev"></div><div class="note" style="margin-top:10px">Watermark = max event time seen - allowed lateness. Events older than the watermark for an already emitted window are dropped.</div></div>
+ </div>
+</main>
+<footer class="foot">Built by <a href="https://deekshith-r.github.io/">Deekshith R</a>, Assistant Professor, Information Science &amp; Engineering, GM University. Source on <a href="https://github.com/deekshith-r/Projects/tree/main/apps/stream-processing-dashboard">GitHub</a>.</footer>
+<script src="../shared/app.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},SEN=[{id:'S1',c:'#38bdf8',b:26},{id:'S2',c:'#c084fc',b:31},{id:'S3',c:'#34d399',b:22}];
+var t0=performance.now(),events=[],wins={},emitted={},maxET=0,np=0,nl=0,nd=0,na=0,paused=false,acc=0,last=performance.now(),spikeUntil=0,stats={},tpq=[];
+SEN.forEach(function(s){stats[s.id]={n:0,m:0,s2:0}});
+function now(){return(performance.now()-t0)/1000}
+function winsFor(et){var t=$('wt').value;if(t==='tumble'){var s=Math.floor(et/5)*5;return[[s,s+5]]}var out=[];for(var st=Math.floor(et/2)*2;st>et-10;st-=2)if(st>=0)out.push([st,st+10]);return out}
+function log(t,cls){var d=document.createElement('div');d.className=cls||'';d.textContent=t;$('ev').prepend(d);if($('ev').children.length>40)$('ev').lastChild.remove()}
+function gen(){var s=SEN[Math.floor(Math.random()*3)],pt=now(),late=Math.random()<+$('late').value/100,et=late?pt-(1+Math.random()*6):pt-Math.random()*.2;
+ var v=s.b+2*Math.sin(pt/6+s.b)+(Math.random()-.5)*1.2+(pt<spikeUntil&&s.id==='S2'?9+Math.random()*3:0);process({s:s,et:Math.max(0,et),pt:pt,v:v,late:late})}
+function process(e){var W=+$('wm').value;maxET=Math.max(maxET,e.et);var wm=maxET-W,ws=winsFor(e.et),acceptedAny=false;
+ ws.forEach(function(w){var k=w[0]+'-'+w[1];if(emitted[k])return;acceptedAny=true;var o=wins[k]=wins[k]||{s:w[0],e:w[1],sum:0,n:0};o.sum+=e.v;o.n++});
+ if(!acceptedAny){nd++;log(e.s.id+' t='+e.et.toFixed(1)+'s dropped (window already closed)','drop');return}
+ np++;if(e.late)nl++;var st=stats[e.s.id];st.n++;var d=e.v-st.m;st.m+=d/st.n;st.s2+=d*(e.v-st.m);var sd=Math.sqrt(st.s2/Math.max(1,st.n-1)),z=st.n>20?(e.v-st.m)/(sd||1):0;e.anom=Math.abs(z)>3;
+ if(e.anom){na++;log('ANOMALY '+e.s.id+' '+e.v.toFixed(1)+'°C (z = '+z.toFixed(1)+')','anom')}else if(Math.random()<.25||e.late)log(e.s.id+' t='+e.et.toFixed(1)+'s '+e.v.toFixed(1)+'°C'+(e.late?' (late by '+(e.pt-e.et).toFixed(1)+'s)':''),e.late?'late':'');
+ events.push(e);tpq.push(performance.now());
+ Object.keys(wins).forEach(function(k){if(wins[k].e<=wm&&!emitted[k]){emitted[k]=wins[k];delete wins[k]}})}
+function draw(){var c=$('ch'),x=c.getContext('2d'),W=c.width,H=c.height,T=now(),span=30;x.clearRect(0,0,W,H);var X=function(t){return W-(T-t)/span*W},Y=function(v){return H-((v-16)/24)*H};
+ x.strokeStyle=DR.css('--line');x.fillStyle=DR.css('--muted');x.font='11px Inter,sans-serif';for(var v=20;v<=36;v+=4){x.beginPath();x.moveTo(0,Y(v));x.lineTo(W,Y(v));x.stroke();x.fillText(v+'°C',4,Y(v)-3)}
+ var wm=maxET-(+$('wm').value);x.strokeStyle='#f59e0b';x.setLineDash([5,5]);x.beginPath();x.moveTo(X(wm),0);x.lineTo(X(wm),H);x.stroke();x.setLineDash([]);x.fillStyle='#f59e0b';x.fillText('watermark',X(wm)+4,14);
+ events=events.filter(function(e){return T-e.et<span+2});SEN.forEach(function(s){var pts=events.filter(function(e){return e.s===s}).sort(function(a,b){return a.et-b.et});x.strokeStyle=s.c;x.globalAlpha=.6;x.lineWidth=1.5;x.beginPath();pts.forEach(function(e,i){i?x.lineTo(X(e.et),Y(e.v)):x.moveTo(X(e.et),Y(e.v))});x.stroke();x.globalAlpha=1;
+  pts.forEach(function(e){x.fillStyle=e.anom?'#ef4444':s.c;x.beginPath();x.arc(X(e.et),Y(e.v),e.anom?5:e.late?3.5:2.2,0,7);x.fill();if(e.late){x.strokeStyle='#f59e0b';x.stroke()}})});
+ var w2=$('wn'),y=w2.getContext('2d'),WW=w2.width,HH=w2.height;y.clearRect(0,0,WW,HH);var all=Object.keys(emitted).map(function(k){return[emitted[k],1]}).concat(Object.keys(wins).map(function(k){return[wins[k],0]})).filter(function(p){return T-p[0].e<span}).sort(function(a,b){return a[0].s-b[0].s||a[0].e-b[0].e});
+ var XX=function(t){return WW-(T-t)/span*WW},YY=function(v){return HH-((v-18)/16)*HH};all.forEach(function(p,i){var o=p[0],avg=o.sum/o.n,x1=XX(o.s),x2=XX(o.e),off=$('wt').value==='slide'?(i%5)*3:0;
+  y.fillStyle=p[1]?'rgba(129,140,248,.55)':'rgba(129,140,248,.15)';y.fillRect(x1+1,YY(avg)+off,x2-x1-2,HH-YY(avg));if(!p[1]){y.strokeStyle='rgba(129,140,248,.8)';y.setLineDash([4,3]);y.strokeRect(x1+1,YY(avg)+off,x2-x1-2,HH-YY(avg));y.setLineDash([])}
+  if($('wt').value==='tumble'){y.fillStyle=DR.css('--text');y.font='600 11px Inter,sans-serif';y.fillText(avg.toFixed(1)+'°',x1+4,YY(avg)+off-4)}})}
+function loop(t){var dt=(t-last)/1000;last=t;if(!paused){acc+=dt*+$('rate').value;while(acc>=1){gen();acc--}}
+ var nowp=performance.now();tpq=tpq.filter(function(q){return nowp-q<1000});$('tp').textContent=tpq.length+'/s';$('np').textContent=np;$('nl').textContent=nl;$('nd').textContent=nd;$('na').textContent=na;draw();requestAnimationFrame(loop)}
+$('pause').onclick=function(){paused=!paused;this.innerHTML=paused?'<i class="fa-solid fa-play"></i> Resume':'<i class="fa-solid fa-pause"></i> Pause'};
+$('spike').onclick=function(){spikeUntil=now()+3;DR.toast('Overheating spike on sensor S2 for 3 seconds')};
+$('wt').onchange=function(){wins={};emitted={};DR.toast('Window strategy changed')};
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

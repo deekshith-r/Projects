@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Face Recognition Attendance System | Deekshith R</title>
+<meta name="description" content="Webcam attendance system that registers students, recognises faces with 128-dimensional face embeddings, detects expressions and exports attendance as CSV. Runs entirely in the browser.">
+<meta name="author" content="Deekshith R">
+<meta property="og:title" content="Face Recognition Attendance System | Deekshith R">
+<meta property="og:description" content="Webcam attendance system that registers students, recognises faces with 128-dimensional face embeddings, detects expressions and exports attendance as CSV. Runs entirely in the browser.">
+<script>try{var t=localStorage.getItem('dr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../shared/app.css">
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1/dist/face-api.js"></script>
+<style>
+.cam{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam .ph{position:absolute;inset:0;display:grid;place-items:center;color:#94a3b8;text-align:center;padding:20px}
+.cam .scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#38bdf8,transparent);box-shadow:0 0 18px #38bdf8;animation:scan 2.4s linear infinite;display:none}
+.live .scan{display:block}@keyframes scan{from{top:0}to{top:100%}}
+.person{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.person img{width:42px;height:42px;border-radius:10px;object-fit:cover}
+.person .grow{flex:1}
+.status{display:flex;gap:8px;align-items:center;font-size:13px}
+.status i.dot{width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.status.ready i.dot{background:var(--green)}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+ <a class="back" href="https://deekshith-r.github.io/Projects/#projects"><i class="fa-solid fa-arrow-left"></i><span>Projects</span></a>
+ <div class="ttl">Face Recognition Attendance System<small>Face detection, recognition and expression analysis in the browser</small></div>
+ <button class="theme-btn" aria-label="Toggle light and dark theme" title="Toggle theme"><i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i></button>
+</div></header>
+<main class="wrap">
+ <section class="hero-mini fade"><span class="kick"><i class="fa-solid fa-user-check"></i> Academic project, rebuilt</span>
+  <h1>Face Recognition <span class="grad">Attendance</span></h1>
+  <p>The original project used Python image processing. This version runs neural networks in the browser: a Tiny Face Detector finds faces, a 68-point landmark model aligns them, a ResNet-based model turns each face into a 128-number embedding, and attendance is marked when a live embedding is within a Euclidean distance of 0.5 of a registered student. It also reads facial expressions. <b>No images leave your device.</b></p></section>
+ <div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+  <div class="panel fade" style="--d:.05s">
+   <div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="status" id="st"><i class="dot"></i><span>Loading face models...</span></div><div class="row"><button class="btn" id="cam"><i class="fa-solid fa-video"></i> Start camera</button><button class="btn pri" id="sess" disabled><i class="fa-solid fa-circle-play"></i> Start attendance</button></div></div>
+   <div class="cam" id="box"><video id="vid" playsinline muted></video><canvas id="ov"></canvas><div class="scan"></div><div class="ph" id="ph"><div><i class="fa-solid fa-camera" style="font-size:34px"></i><p style="margin-top:8px">Start the camera to register students and take attendance.<br>Camera access is requested by your browser.</p></div></div></div>
+   <p class="muted small" style="margin-top:10px" id="live"></p>
+  </div>
+  <div class="grid" style="align-content:start">
+   <div class="panel fade" style="--d:.1s"><h3><i class="fa-solid fa-id-badge"></i> Register a student</h3>
+    <div class="grid g2" style="gap:10px"><div><label class="lb">Name</label><input class="in" id="nm" placeholder="Student name"></div><div><label class="lb">USN or roll no.</label><input class="in" id="usn" placeholder="e.g. 4GM23IS001"></div></div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="reg" disabled><i class="fa-solid fa-camera"></i> Capture 5 samples</button><label class="btn"><i class="fa-solid fa-image"></i> From photo<input type="file" id="photo" accept="image/*" hidden></label></div>
+    <div id="people" style="margin-top:14px"></div></div>
+   <div class="panel fade" style="--d:.15s"><div class="row" style="justify-content:space-between"><h3><i class="fa-solid fa-clipboard-check"></i> Today's attendance</h3><div class="row"><button class="btn sm" id="csv"><i class="fa-solid fa-file-csv"></i> CSV</button><button class="btn sm" id="clr">Clear</button></div></div>
+    <div class="scroll"><table class="tb"><thead><tr><th>Student</th><th>Time</th><th>Match</th><th>Mood</th></tr></thead><tbody id="att"></tbody></table></div></div>
+  </div>
+ </div>
+</main>
+<footer class="foot">Built by <a href="https://deekshith-r.github.io/">Deekshith R</a>, Assistant Professor, Information Science &amp; Engineering, GM University. Source on <a href="https://github.com/deekshith-r/Projects/tree/main/apps/face-attendance">GitHub</a>.</footer>
+<script src="../shared/app.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},M='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1/model/',ready=false,stream=null,running=false,matcher=null;
+var people=DR.load('dr-att-people',[]),att=DR.load('dr-att-'+new Date().toISOString().slice(0,10),[]);
+function status(t,ok){$('st').className='status'+(ok?' ready':'');$('st').querySelector('span').textContent=t}
+async function init(){if(!window.faceapi){status('Could not load the face library. Check your connection.');return}
+ try{await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(M),faceapi.nets.faceLandmark68Net.loadFromUri(M),faceapi.nets.faceRecognitionNet.loadFromUri(M),faceapi.nets.faceExpressionNet.loadFromUri(M)]);ready=true;status('Models ready',true);upd()}catch(e){status('Model download failed: '+e.message)}}
+function opts(){return new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.5})}
+function upd(){$('reg').disabled=!(ready&&stream);$('sess').disabled=!(ready&&stream&&people.length);buildMatcher();renderPeople();renderAtt()}
+function buildMatcher(){matcher=people.length&&window.faceapi?new faceapi.FaceMatcher(people.map(function(p){return new faceapi.LabeledFaceDescriptors(p.id,p.desc.map(function(d){return new Float32Array(d)}))}),.5):null}
+$('cam').onclick=async function(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null;running=false;$('ph').hidden=false;$('box').classList.remove('live');this.innerHTML='<i class="fa-solid fa-video"></i> Start camera';return upd()}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'}});$('vid').srcObject=stream;await $('vid').play();$('ph').hidden=true;this.innerHTML='<i class="fa-solid fa-video-slash"></i> Stop camera';upd();preview()}catch(e){DR.toast('Camera not available: '+e.name)}};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function thumb(src){var c=document.createElement('canvas');c.width=c.height=84;var x=c.getContext('2d'),w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height,s=Math.min(w,h);x.drawImage(src,(w-s)/2,(h-s)/2,s,s,0,0,84,84);return c.toDataURL('image/jpeg',.7)}
+function addPerson(descs,img){var n=$('nm').value.trim(),u=$('usn').value.trim();if(!n){DR.toast('Enter the student name first');return false}
+ people.push({id:'p'+Date.now(),name:n,usn:u,desc:descs.map(function(d){return Array.from(d)}),img:img});DR.save('dr-att-people',people);$('nm').value='';$('usn').value='';upd();DR.toast(n+' registered with '+descs.length+' sample(s)');return true}
+$('reg').onclick=async function(){if(!$('nm').value.trim())return DR.toast('Enter the student name first');this.disabled=true;var ds=[];for(var i=0;i<12&&ds.length<5;i++){this.textContent='Capturing '+(ds.length+1)+'/5...';var r=await faceapi.detectSingleFace($('vid'),opts()).withFaceLandmarks().withFaceDescriptor();if(r)ds.push(r.descriptor);await new Promise(function(z){setTimeout(z,350)})}
+ this.innerHTML='<i class="fa-solid fa-camera"></i> Capture 5 samples';this.disabled=false;if(ds.length<2)return DR.toast('Face not clear. Look at the camera in good light.');addPerson(ds,thumb($('vid')))};
+$('photo').onchange=async function(){var f=this.files[0];if(!f||!ready)return DR.toast(ready?'':'Models still loading');var im=new Image();im.src=URL.createObjectURL(f);await im.decode();var r=await faceapi.detectSingleFace(im,opts()).withFaceLandmarks().withFaceDescriptor();this.value='';if(!r)return DR.toast('No face found in that photo');addPerson([r.descriptor],thumb(im))};
+function renderPeople(){$('people').innerHTML=people.map(function(p){return'<div class="person"><img src="'+p.img+'" alt=""><div class="grow"><b>'+esc(p.name)+'</b><div class="muted small">'+esc(p.usn||'')+' | '+p.desc.length+' samples</div></div><button class="btn sm danger" data-del="'+p.id+'"><i class="fa-solid fa-trash"></i></button></div>'}).join('')||'<p class="muted small">No students registered yet.</p>'}
+$('people').onclick=function(e){var b=e.target.closest('[data-del]');if(!b)return;people=people.filter(function(p){return p.id!==b.dataset.del});DR.save('dr-att-people',people);upd()};
+function renderAtt(){$('att').innerHTML=att.map(function(a){return'<tr><td><b>'+esc(a.name)+'</b><div class="muted small">'+esc(a.usn||'')+'</div></td><td>'+a.time+'</td><td><span class="chip ok">'+a.conf+'%</span></td><td>'+a.mood+'</td></tr>'}).join('')||'<tr><td colspan="4" class="muted">No one marked yet.</td></tr>'}
+$('sess').onclick=function(){running=!running;$('box').classList.toggle('live',running);this.innerHTML=running?'<i class="fa-solid fa-circle-stop"></i> Stop attendance':'<i class="fa-solid fa-circle-play"></i> Start attendance'};
+var EMO={neutral:'Neutral',happy:'Happy',sad:'Sad',angry:'Angry',fearful:'Fearful',disgusted:'Disgusted',surprised:'Surprised'};
+async function preview(){if(!stream)return;var v=$('vid'),c=$('ov');if(ready&&v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight;var x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+ var rs=await faceapi.detectAllFaces(v,opts()).withFaceLandmarks().withFaceExpressions().withFaceDescriptors();
+ rs.forEach(function(r){var b=r.detection.box,best=matcher?matcher.findBestMatch(r.descriptor):null,p=best&&best.label!=='unknown'?people.find(function(q){return q.id===best.label}):null,em=Object.keys(r.expressions).reduce(function(a,k){return r.expressions[k]>r.expressions[a]?k:a});
+  var col=p?'#34d399':'#38bdf8';x.strokeStyle=col;x.lineWidth=3;x.strokeRect(b.x,b.y,b.width,b.height);
+  x.save();x.scale(-1,1);x.fillStyle=col;x.font='600 16px Inter,sans-serif';var label=(p?p.name:'Unknown')+' | '+EMO[em];x.fillRect(-b.x-b.width,b.y-26,x.measureText(label).width+12,24);x.fillStyle='#04111f';x.fillText(label,-b.x-b.width+6,b.y-9);x.restore();
+  if(running&&p&&!att.some(function(a){return a.id===p.id})){var conf=Math.round((1-best.distance)*100);att.unshift({id:p.id,name:p.name,usn:p.usn,time:new Date().toLocaleTimeString(),conf:conf,mood:EMO[em]});DR.save('dr-att-'+new Date().toISOString().slice(0,10),att);renderAtt();DR.toast(p.name+' marked present')}});
+ $('live').textContent=rs.length+' face(s) in view'+(running?' | attendance session running':'')}
+ requestAnimationFrame(function(){setTimeout(preview,120)})}
+$('csv').onclick=function(){DR.download('attendance-'+new Date().toISOString().slice(0,10)+'.csv','Name,USN,Time,Confidence,Expression\n'+att.map(function(a){return[a.name,a.usn,a.time,a.conf+'%',a.mood].map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n'),'text/csv')};
+$('clr').onclick=function(){att=[];DR.save('dr-att-'+new Date().toISOString().slice(0,10),att);renderAtt()};
+renderPeople();renderAtt();init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MapReduce Simulator | Deekshith R</title>
+<meta name="description" content="Step-by-step MapReduce word count simulator for Big Data Analytics: input splits, map, optional combiner, hash partitioning, shuffle and sort, and reduce, with shuffle cost comparison.">
+<meta name="author" content="Deekshith R">
+<meta property="og:title" content="MapReduce Simulator | Deekshith R">
+<meta property="og:description" content="Step-by-step MapReduce word count simulator for Big Data Analytics: input splits, map, optional combiner, hash partitioning, shuffle and sort, and reduce, with shuffle cost comparison.">
+<script>try{var t=localStorage.getItem('dr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../shared/app.css">
+
+<style>
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.stage{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px;min-height:320px;transition:.4s}
+.stage.on{border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 18%,transparent)}
+.stage h4{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+.box{border:1px dashed var(--line);border-radius:10px;padding:8px;margin-bottom:8px;font-size:12px}
+.box .t{font-weight:700;font-size:11px;color:var(--cyan);margin-bottom:4px}
+.kvp{display:inline-block;margin:2px;padding:2px 7px;border-radius:20px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;background:var(--panel2);border:1px solid var(--line);animation:fadeUp .35s both}
+.kvp.r0{border-color:#38bdf8}.kvp.r1{border-color:#c084fc}.kvp.r2{border-color:#34d399}
+.bars div{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.bars span{width:90px;text-align:right;color:var(--muted)}.bars i{height:12px;border-radius:6px;background:var(--grad);display:block;transition:width .8s}
+@media(max-width:1000px){.stages{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+ <a class="back" href="https://deekshith-r.github.io/Projects/#projects"><i class="fa-solid fa-arrow-left"></i><span>Projects</span></a>
+ <div class="ttl">MapReduce Simulator<small>Split, map, combine, shuffle and reduce, step by step</small></div>
+ <button class="theme-btn" aria-label="Toggle light and dark theme" title="Toggle theme"><i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i></button>
+</div></header>
+<main class="wrap">
+ <section class="hero-mini fade"><span class="kick"><i class="fa-solid fa-database"></i> Teaching tool, Big Data Analytics</span>
+  <h1>MapReduce <span class="grad">Simulator</span></h1>
+  <p>For my Big Data Analytics course: the classic word count job, executed stage by stage. Change the number of mappers and reducers, switch the combiner on or off, and compare how many key-value pairs cross the network in the shuffle.</p></section>
+ <div class="grid" style="grid-template-columns:minmax(0,1fr) 320px;margin-bottom:18px">
+  <div class="panel fade" style="--d:.05s"><h3><i class="fa-solid fa-file-lines"></i> Input data</h3><textarea class="in" id="txt" rows="4">Big data needs distributed processing. MapReduce splits big data into parts. Each mapper processes a split of the data and emits key value pairs. Reducers aggregate the pairs. Spark and Hadoop process big data at scale.</textarea></div>
+  <div class="panel fade" style="--d:.1s"><h3><i class="fa-solid fa-sliders"></i> Job configuration</h3><div class="grid g2" style="gap:10px"><div><label class="lb">Mappers</label><input class="in" type="number" id="nm" value="3" min="1" max="5"></div><div><label class="lb">Reducers</label><input class="in" type="number" id="nr" value="2" min="1" max="3"></div></div><label class="row small" style="margin-top:10px"><input type="checkbox" id="comb"> Use combiner (local aggregation)</label><label class="row small"><input type="checkbox" id="stop" checked> Remove stop words</label>
+   <div class="row" style="margin-top:12px"><button class="btn pri" id="next"><i class="fa-solid fa-forward-step"></i> Next stage</button><button class="btn" id="all">Run all</button><button class="btn" id="rst">Reset</button></div></div>
+ </div>
+ <div class="stages fade" style="--d:.15s"><div class="stage" id="s0"><h4>1. Splits</h4><div></div></div><div class="stage" id="s1"><h4>2. Map<span id="c1"></span></h4><div></div></div><div class="stage" id="s2"><h4>3. Combine<span id="c2"></span></h4><div></div></div><div class="stage" id="s3"><h4>4. Shuffle and sort<span id="c3"></span></h4><div></div></div><div class="stage" id="s4"><h4>5. Reduce</h4><div></div></div></div>
+ <div class="grid g2" style="margin-top:18px"><div class="panel fade" style="--d:.2s"><h3><i class="fa-solid fa-ranking-star"></i> Top words (final output)</h3><div class="bars" id="top"><p class="muted small">Run the job to see results.</p></div></div>
+  <div class="panel fade" style="--d:.25s"><h3><i class="fa-solid fa-network-wired"></i> Shuffle cost</h3><div class="grid g2" style="gap:10px"><div class="kpi"><span>Pairs emitted by mappers</span><b id="pe">-</b></div><div class="kpi"><span>Pairs sent over network</span><b id="ps">-</b></div></div><p class="note" style="margin-top:10px" id="cmt">Partitioning rule: reducer = hash(word) mod R, so every occurrence of a word reaches the same reducer.</p></div></div>
+</main>
+<footer class="foot">Built by <a href="https://deekshith-r.github.io/">Deekshith R</a>, Assistant Professor, Information Science &amp; Engineering, GM University. Source on <a href="https://github.com/deekshith-r/Projects/tree/main/apps/mapreduce-simulator">GitHub</a>.</footer>
+<script src="../shared/app.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},stage=-1,S={};
+var STOP='a an and the of to in is are at be by for into on or each'.split(' ');
+function hash(w){var h=0;for(var i=0;i<w.length;i++)h=(h*31+w.charCodeAt(i))>>>0;return h}
+function pill(k,v,r){return'<span class="kvp r'+r+'" style="animation-delay:'+Math.random()*.3+'s">'+k+','+v+'</span>'}
+function esc(s){return s.replace(/[&<>]/g,'')}
+function prep(){var words=$('txt').value.toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(Boolean),M=+$('nm').value,R=+$('nr').value,per=Math.ceil(words.length/M),sp=[];for(var i=0;i<M;i++)sp.push(words.slice(i*per,(i+1)*per));
+ S={M:M,R:R,splits:sp,stop:$('stop').checked,comb:$('comb').checked}}
+function setStage(n){for(var i=0;i<5;i++)$('s'+i).classList.toggle('on',i===n)}
+function next(){if(stage===-1)prep();stage++;var R=S.R;
+ if(stage===0){$('s0').lastChild.innerHTML=S.splits.map(function(s,i){return'<div class="box"><div class="t">Split '+(i+1)+' (HDFS block)</div>'+esc(s.join(' '))+'</div>'}).join('')}
+ if(stage===1){S.mapped=S.splits.map(function(s){return s.filter(function(w){return!S.stop||STOP.indexOf(w)<0}).map(function(w){return[w,1]})});S.emitted=S.mapped.reduce(function(a,m){return a+m.length},0);
+  $('s1').lastChild.innerHTML=S.mapped.map(function(m,i){return'<div class="box"><div class="t">Mapper '+(i+1)+'</div>'+m.map(function(p){return pill(p[0],1,hash(p[0])%R)}).join('')+'</div>'}).join('');$('c1').textContent=S.emitted+' pairs';$('pe').textContent=S.emitted}
+ if(stage===2){S.local=S.mapped.map(function(m){if(!S.comb)return m;var c={};m.forEach(function(p){c[p[0]]=(c[p[0]]||0)+1});return Object.keys(c).map(function(k){return[k,c[k]]})});S.sent=S.local.reduce(function(a,m){return a+m.length},0);
+  $('s2').lastChild.innerHTML=S.comb?S.local.map(function(m,i){return'<div class="box"><div class="t">Combiner '+(i+1)+'</div>'+m.map(function(p){return pill(p[0],p[1],hash(p[0])%R)}).join('')+'</div>'}).join(''):'<p class="muted small">Combiner disabled: every (word, 1) pair goes to the shuffle as-is.</p>';$('c2').textContent=S.sent+' pairs';$('ps').textContent=S.sent;
+  $('cmt').innerHTML=S.comb?'The combiner cut network traffic by <b>'+Math.round((1-S.sent/S.emitted)*100)+'%</b> ('+S.emitted+' to '+S.sent+' pairs).':'Turn on the combiner and run again to see how local aggregation reduces shuffle traffic.'}
+ if(stage===3){S.parts=[];for(var r=0;r<R;r++)S.parts.push({});S.local.forEach(function(m){m.forEach(function(p){var r=hash(p[0])%R;(S.parts[r][p[0]]=S.parts[r][p[0]]||[]).push(p[1])})});
+  $('s3').lastChild.innerHTML=S.parts.map(function(pt,r){return'<div class="box"><div class="t">To reducer '+(r+1)+'</div>'+Object.keys(pt).sort().map(function(k){return'<span class="kvp r'+r+'">'+k+',['+pt[k].join(',')+']</span>'}).join('')+'</div>'}).join('');$('c3').textContent='sorted by key'}
+ if(stage===4){S.out=[];$('s4').lastChild.innerHTML=S.parts.map(function(pt,r){var o=Object.keys(pt).sort().map(function(k){var s=pt[k].reduce(function(a,b){return a+b},0);S.out.push([k,s]);return pill(k,s,r)});return'<div class="box"><div class="t">Reducer '+(r+1)+' output (part-0000'+r+')</div>'+o.join('')+'</div>'}).join('');
+  var top=S.out.sort(function(a,b){return b[1]-a[1]||a[0].localeCompare(b[0])}).slice(0,10),mx=top[0]?top[0][1]:1;$('top').innerHTML=top.map(function(t){return'<div><span>'+t[0]+'</span><i style="width:'+(t[1]/mx*70)+'%"></i><b>'+t[1]+'</b></div>'}).join('')}
+ setStage(stage);if(stage>=4){$('next').disabled=true}}
+function reset(){stage=-1;for(var i=0;i<5;i++)$('s'+i).lastChild.innerHTML='';['c1','c2','c3'].forEach(function(c){$(c).textContent=''});$('next').disabled=false;setStage(-1);$('pe').textContent='-';$('ps').textContent='-'}
+$('next').onclick=next;$('rst').onclick=reset;$('all').onclick=function(){reset();var t=setInterval(function(){next();if(stage>=4)clearInterval(t)},700)};
+['nm','nr','comb','stop','txt'].forEach(function(i){$(i).onchange=reset});reset();
+})();
+</script>
+</body>
+</html>

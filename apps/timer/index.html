@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focus Timer Suite | Deekshith R</title>
+<meta name="description" content="Pomodoro focus timer, stopwatch with laps and countdown timer with an animated progress ring, sound alerts, notifications and daily focus statistics.">
+<meta name="author" content="Deekshith R">
+<meta property="og:title" content="Focus Timer Suite | Deekshith R">
+<meta property="og:description" content="Pomodoro focus timer, stopwatch with laps and countdown timer with an animated progress ring, sound alerts, notifications and daily focus statistics.">
+<script>try{var t=localStorage.getItem('dr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../shared/app.css">
+
+<style>
+.ringbox{position:relative;width:min(340px,80vw);aspect-ratio:1;margin:10px auto}
+.ringbox svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringbox circle{fill:none;stroke-width:12}
+.ringbox .trk{stroke:var(--panel2)}
+.ringbox .prg{stroke:url(#g);stroke-linecap:round;transition:stroke-dashoffset .3s linear}
+.ringbox .tx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringbox .big{font-family:Poppins,sans-serif;font-size:clamp(40px,8vw,64px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ringbox .lbl{color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+.ctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.ctl .btn{min-width:110px}
+.laps{max-height:260px;overflow:auto}
+.laps div{display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums;font-size:14px}
+.laps .best{color:var(--green)}.laps .worst{color:var(--red)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:8px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--panel2);border:1px solid var(--line)}.dots i.on{background:var(--grad);border:0}
+.week{display:flex;align-items:flex-end;gap:10px;height:140px;margin-top:10px}
+.week div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.week b{width:100%;border-radius:8px 8px 4px 4px;background:var(--grad);min-height:3px;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.pulse .ringbox{animation:pl 1s ease 3}@keyframes pl{50%{transform:scale(1.04)}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+ <a class="back" href="https://deekshith-r.github.io/Projects/#projects"><i class="fa-solid fa-arrow-left"></i><span>Projects</span></a>
+ <div class="ttl">Focus Timer Suite<small>Pomodoro, stopwatch with laps and countdown</small></div>
+ <button class="theme-btn" aria-label="Toggle light and dark theme" title="Toggle theme"><i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i></button>
+</div></header>
+<main class="wrap">
+ <section class="hero-mini fade"><span class="kick"><i class="fa-solid fa-stopwatch"></i> Web project, upgraded</span>
+  <h1>Focus <span class="grad">Timer</span> Suite</h1>
+  <p>Three tools in one: a Pomodoro timer (25-minute focus blocks with short and long breaks), a stopwatch with lap analysis, and a countdown timer. Timing is based on timestamps rather than counting ticks, so it stays accurate when the tab is in the background. Sessions are logged to a weekly focus chart.</p></section>
+ <div class="tabs fade" style="--d:.05s"><button class="on" data-t="pomo"><i class="fa-solid fa-brain"></i> Pomodoro</button><button data-t="sw"><i class="fa-solid fa-stopwatch"></i> Stopwatch</button><button data-t="cd"><i class="fa-solid fa-hourglass-half"></i> Countdown</button></div>
+ <div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+  <div class="panel fade" id="main" style="--d:.1s">
+   <div class="ringbox"><svg viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset=".55" stop-color="#818cf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient></defs><circle class="trk" cx="100" cy="100" r="88"/><circle class="prg" id="prg" cx="100" cy="100" r="88"/></svg>
+    <div class="tx"><span class="lbl" id="lbl">Focus</span><span class="big" id="big">25:00</span><span class="muted small" id="sub"></span></div></div>
+   <div class="dots" id="dots"></div>
+   <div id="cdset" class="row" style="justify-content:center;margin-top:10px" hidden><input class="in" type="number" id="cm" min="0" max="999" value="10" style="width:90px"> <span class="muted">min</span> <input class="in" type="number" id="cs" min="0" max="59" value="0" style="width:80px"> <span class="muted">sec</span><button class="btn sm" data-p="60">1m</button><button class="btn sm" data-p="300">5m</button><button class="btn sm" data-p="900">15m</button></div>
+   <div class="ctl"><button class="btn pri" id="go"><i class="fa-solid fa-play"></i> Start</button><button class="btn" id="lap" hidden><i class="fa-solid fa-flag"></i> Lap</button><button class="btn" id="rst"><i class="fa-solid fa-rotate-left"></i> Reset</button><button class="btn" id="skip"><i class="fa-solid fa-forward"></i> Skip</button></div>
+  </div>
+  <div class="grid" style="align-content:start">
+   <div class="panel fade" style="--d:.15s" id="side-pomo"><h3><i class="fa-solid fa-sliders"></i> Settings</h3>
+    <div class="grid g3" style="gap:10px"><div><label class="lb">Focus (min)</label><input class="in" type="number" id="sF" value="25" min="1"></div><div><label class="lb">Short break</label><input class="in" type="number" id="sS" value="5" min="1"></div><div><label class="lb">Long break</label><input class="in" type="number" id="sL" value="15" min="1"></div></div>
+    <label class="row small" style="margin-top:12px"><input type="checkbox" id="snd" checked> Sound alert</label><label class="row small"><input type="checkbox" id="ntf"> Desktop notification</label></div>
+   <div class="panel fade" style="--d:.15s" id="side-sw" hidden><h3><i class="fa-solid fa-flag-checkered"></i> Laps</h3><div class="laps" id="laps"><p class="muted small">Press Lap while running.</p></div></div>
+   <div class="panel fade" style="--d:.2s"><h3><i class="fa-solid fa-chart-column"></i> Focus minutes this week</h3><div class="week" id="week"></div><p class="muted small" id="tot"></p></div>
+  </div>
+ </div>
+</main>
+<footer class="foot">Built by <a href="https://deekshith-r.github.io/">Deekshith R</a>, Assistant Professor, Information Science &amp; Engineering, GM University. Source on <a href="https://github.com/deekshith-r/Timer">GitHub</a>.</footer>
+<script src="../shared/app.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},C=2*Math.PI*88,tab='pomo',run=false,t0=0,acc=0,dur=1500e3,phase='focus',count=0,laps=[],lastLap=0,raf;
+$('prg').style.strokeDasharray=C;
+var log=DR.load('dr-focus-log',{});
+function fmt(ms,cs){ms=Math.max(0,ms);var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60,o=(h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(r).padStart(2,'0');return cs?o+'.'+String(Math.floor(ms%1000/10)).padStart(2,'0'):o}
+function elapsed(){return acc+(run?performance.now()-t0:0)}
+function phaseDur(){return(phase==='focus'?+$('sF').value:phase==='short'?+$('sS').value:+$('sL').value)*60e3}
+function setRing(f){$('prg').style.strokeDashoffset=C*(1-Math.min(1,Math.max(0,f)))}
+function draw(){var e=elapsed();if(tab==='sw'){$('big').textContent=fmt(e,true);setRing((e%60000)/60000);$('sub').textContent=laps.length?'Lap '+(laps.length+1)+': '+fmt(e-lastLap,true):''}
+ else{var left=dur-e;$('big').textContent=fmt(left+999);setRing(1-e/dur);if(run&&left<=0)finish()}
+ document.title=(run?'▶ ':'')+$('big').textContent+' | Focus Timer';if(run)raf=requestAnimationFrame(draw)}
+function beep(){if(!$('snd').checked)return;try{var a=new(window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(function(d){var o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.0001,a.currentTime+d);g.gain.exponentialRampToValueAtTime(.3,a.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d+.2);o.start(a.currentTime+d);o.stop(a.currentTime+d+.22)})}catch(e){}}
+function notify(m){if($('ntf').checked&&'Notification'in window&&Notification.permission==='granted')new Notification('Focus Timer',{body:m})}
+function finish(){run=false;acc=0;beep();document.body.classList.add('pulse');setTimeout(function(){document.body.classList.remove('pulse')},3000);
+ if(tab==='pomo'){if(phase==='focus'){count++;var d=new Date().toISOString().slice(0,10);log[d]=(log[d]||0)+(+$('sF').value);DR.save('dr-focus-log',log);week();phase=count%4===0?'long':'short';notify('Focus block done. Take a break.')}else{phase='focus';notify('Break over. Back to focus.')}setup()}
+ else{notify('Countdown finished');$('lbl').textContent='Done';setup(true)}btn()}
+function btn(){$('go').innerHTML=run?'<i class="fa-solid fa-pause"></i> Pause':'<i class="fa-solid fa-play"></i> '+(elapsed()>0?'Resume':'Start')}
+function setup(keepLbl){cancelAnimationFrame(raf);run=false;acc=0;if(tab==='pomo'){dur=phaseDur();$('lbl').textContent=phase==='focus'?'Focus':phase==='short'?'Short break':'Long break';$('sub').textContent='Session '+(count%4+1)+' of 4';$('dots').innerHTML=[0,1,2,3].map(function(i){return'<i class="'+(i<count%4?'on':'')+'"></i>'}).join('')}
+ else if(tab==='cd'){dur=((+$('cm').value||0)*60+(+$('cs').value||0))*1000||1000;if(!keepLbl)$('lbl').textContent='Countdown';$('sub').textContent='';$('dots').innerHTML=''}else{$('lbl').textContent='Stopwatch';$('dots').innerHTML='';laps=[];lastLap=0;renderLaps()}draw();btn()}
+$('go').onclick=function(){if('Notification'in window&&$('ntf').checked&&Notification.permission==='default')Notification.requestPermission();if(run){acc=elapsed();run=false;cancelAnimationFrame(raf)}else{t0=performance.now();run=true;draw()}btn()};
+$('rst').onclick=function(){setup()};$('skip').onclick=function(){if(tab==='sw')return;acc=dur;run=true;t0=performance.now();finish()};
+$('lap').onclick=function(){if(!run)return;var e=elapsed();laps.push(e-lastLap);lastLap=e;renderLaps()};
+function renderLaps(){if(!laps.length){$('laps').innerHTML='<p class="muted small">Press Lap while running.</p>';return}var mn=Math.min.apply(null,laps),mx=Math.max.apply(null,laps);
+ $('laps').innerHTML=laps.map(function(l,i){return'<div class="'+(laps.length>1&&l===mn?'best':laps.length>1&&l===mx?'worst':'')+'"><span>Lap '+(i+1)+'</span><b>'+fmt(l,true)+'</b></div>'}).reverse().join('')+'<div><span class="muted">Average</span><b>'+fmt(laps.reduce(function(a,b){return a+b},0)/laps.length,true)+'</b></div>'}
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});tab=b.dataset.t;
+ $('cdset').hidden=tab!=='cd';$('lap').hidden=tab!=='sw';$('skip').hidden=tab==='sw';$('side-pomo').hidden=tab!=='pomo';$('side-sw').hidden=tab!=='sw';setup()}});
+['sF','sS','sL','cm','cs'].forEach(function(i){$(i).onchange=function(){if(!run&&elapsed()===0)setup()}});
+document.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){var s=+b.dataset.p;$('cm').value=Math.floor(s/60);$('cs').value=s%60;setup()}});
+document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.code==='Space'){e.preventDefault();$('go').click()}if(e.key==='l'&&tab==='sw')$('lap').click();if(e.key==='r')$('rst').click()});
+function week(){var days=[],tot=0;for(var i=6;i>=0;i--){var d=new Date(Date.now()-i*864e5),k=d.toISOString().slice(0,10);days.push([d.toLocaleDateString(undefined,{weekday:'short'}),log[k]||0]);tot+=log[k]||0}var mx=Math.max.apply(null,days.map(function(d){return d[1]}).concat(25));
+ $('week').innerHTML=days.map(function(d){return'<div><span>'+d[1]+'</span><b style="height:'+(d[1]/mx*100)+'px"></b>'+d[0]+'</div>'}).join('');$('tot').textContent=tot+' focus minutes in the last 7 days. Shortcuts: Space start or pause, L lap, R reset.'}
+week();setup();
+})();
+</script>
+</body>
+</html>

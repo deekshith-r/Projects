@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Generator & Strength Lab | Deekshith R</title>
+<meta name="description" content="Cryptographically secure password and passphrase generator with entropy analysis, crack-time estimates and pattern checks, running fully in the browser.">
+<meta name="author" content="Deekshith R">
+<meta property="og:title" content="Password Generator & Strength Lab | Deekshith R">
+<meta property="og:description" content="Cryptographically secure password and passphrase generator with entropy analysis, crack-time estimates and pattern checks, running fully in the browser.">
+<script>try{var t=localStorage.getItem('dr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../shared/app.css">
+
+<style>
+.out{display:flex;gap:10px;align-items:stretch}
+.out .pw{flex:1;font-size:clamp(17px,2.4vw,24px);padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--input);word-break:break-all;min-height:64px;display:flex;align-items:center;letter-spacing:.02em}
+.pw span.u{color:var(--cyan)}.pw span.d{color:var(--amber)}.pw span.s{color:var(--violet)}
+.meter{height:10px;border-radius:10px;background:var(--panel2);overflow:hidden;margin:14px 0 8px}
+.meter i{display:block;height:100%;width:0;border-radius:10px;transition:width .5s cubic-bezier(.2,.8,.2,1),background .5s}
+.opts label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px;cursor:pointer}
+.opts input[type=checkbox]{width:18px;height:18px;accent-color:var(--indigo)}
+.hist li{list-style:none;display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);margin-bottom:8px;font-size:13.5px;word-break:break-all}
+.flag{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:6px 0}
+.flag i{margin-top:3px}
+.bits{font-family:Poppins,sans-serif;font-size:34px;font-weight:700}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+ <a class="back" href="https://deekshith-r.github.io/Projects/#projects"><i class="fa-solid fa-arrow-left"></i><span>Projects</span></a>
+ <div class="ttl">Password Generator & Strength Lab<small>Cryptographic randomness, entropy and pattern analysis</small></div>
+ <button class="theme-btn" aria-label="Toggle light and dark theme" title="Toggle theme"><i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i></button>
+</div></header>
+<main class="wrap">
+ <section class="hero-mini fade"><span class="kick"><i class="fa-solid fa-shield-halved"></i> Security project</span>
+  <h1>Password <span class="grad">Generator</span> &amp; Strength Lab</h1>
+  <p>Generates passwords and passphrases with the browser's cryptographic random number generator (<span class="mono">crypto.getRandomValues</span>, with rejection sampling to avoid modulo bias), then analyses entropy, estimated crack time and weak patterns. Nothing leaves your device.</p></section>
+ <div class="grid side">
+  <aside class="panel fade" style="--d:.05s">
+   <div class="tabs"><button class="on" data-mode="pw">Password</button><button data-mode="pp">Passphrase</button></div>
+   <div id="pwOpts" class="opts">
+    <label class="lb">Length: <b id="lenV">20</b></label><input type="range" id="len" min="8" max="64" value="20">
+    <label>Uppercase (A-Z)<input type="checkbox" id="oU" checked></label>
+    <label>Lowercase (a-z)<input type="checkbox" id="oL" checked></label>
+    <label>Digits (0-9)<input type="checkbox" id="oD" checked></label>
+    <label>Symbols (!@#...)<input type="checkbox" id="oS" checked></label>
+    <label>Exclude look-alikes (O0Il1)<input type="checkbox" id="oX"></label>
+    <label>At least one from each set<input type="checkbox" id="oE" checked></label>
+   </div>
+   <div id="ppOpts" class="opts" hidden>
+    <label class="lb">Words: <b id="wV">5</b></label><input type="range" id="words" min="3" max="10" value="5">
+    <label class="lb">Separator</label><select id="sep" class="in"><option value="-">Hyphen (-)</option><option value=".">Dot (.)</option><option value=" ">Space</option><option value="_">Underscore (_)</option></select>
+    <label>Capitalise words<input type="checkbox" id="cap" checked></label>
+    <label>Append a number<input type="checkbox" id="num" checked></label>
+   </div>
+   <div class="row" style="margin-top:16px"><button class="btn pri" id="gen"><i class="fa-solid fa-rotate"></i> Generate</button><button class="btn" id="bulk"><i class="fa-solid fa-list"></i> 10 at once</button></div>
+  </aside>
+  <section class="grid" style="align-content:start">
+   <div class="panel fade" style="--d:.1s">
+    <div class="out"><div class="pw mono" id="pw" aria-live="polite"></div><button class="btn" id="copy" title="Copy"><i class="fa-regular fa-copy"></i></button></div>
+    <div class="meter"><i id="bar"></i></div>
+    <div class="row" style="justify-content:space-between"><b id="label">-</b><span class="muted small" id="crack"></span></div>
+   </div>
+   <div class="grid g2">
+    <div class="panel fade" style="--d:.15s"><h3><i class="fa-solid fa-calculator"></i> Entropy</h3><div class="bits" id="bits">0</div><div class="muted small" id="formula"></div>
+     <div class="note" style="margin-top:12px">Entropy H = L x log2(N) for L symbols drawn uniformly from an alphabet of N. Crack time assumes an offline attacker making 10<sup>10</sup> guesses per second against a fast hash.</div></div>
+    <div class="panel fade" style="--d:.2s"><h3><i class="fa-solid fa-magnifying-glass"></i> Test your own password</h3><input class="in mono" id="test" placeholder="Type a password to analyse (stays on this device)" autocomplete="off"><div id="flags" style="margin-top:10px"></div></div>
+   </div>
+   <div class="panel fade" style="--d:.25s"><div class="row" style="justify-content:space-between"><h3><i class="fa-solid fa-clock-rotate-left"></i> Session history</h3><button class="btn sm" id="clr">Clear</button></div><ul class="hist" id="hist"></ul><p class="muted small">History is kept in memory only and disappears when you close the page.</p></div>
+  </section>
+ </div>
+</main>
+<footer class="foot">Built by <a href="https://deekshith-r.github.io/">Deekshith R</a>, Assistant Professor, Information Science &amp; Engineering, GM University. Source on <a href="https://github.com/deekshith-r/Password-Generator-">GitHub</a>.</footer>
+<script src="../shared/app.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var U='ABCDEFGHIJKLMNOPQRSTUVWXYZ',L='abcdefghijklmnopqrstuvwxyz',D='0123456789',S='!@#$%^&*()-_=+[]{};:,.<>?/~';
+var WORDS='able acid aged also area army away baby back ball band bank base bath bear beat bell belt best bird blow blue boat body bone book boot born boss both bowl bulk burn bush busy cake call calm came camp card care cart case cash cast cell chat chip city clay club coal coat code cold come cook cool cope copy core corn cost crew crop dark data date dawn days dead deal dear debt deck deep deer desk dial diet dirt dish disk dock does done door dose down draw drew drop drum dual duke dust duty each earn ease east easy edge else even ever exam exit face fact fail fair fall farm fast fate fear feed feel feet fell felt file fill film find fine fire firm fish five flag flat flew flow folk food foot form fort four free from fuel full fund gain game gate gave gear gene gift girl give glad goal goes gold golf gone good gray grew grid grow gulf hair half hall hand hang hard harm hate have head hear heat held hell help here hero high hill hire hold hole holy home hope host hour huge hung hunt idea inch into iron item jazz join jump jury just keen keep kept kick kind king knee knew know lack lady laid lake land lane last late lead leaf left lend less life lift like line link list live load loan lock logo long look lord lose loss lost loud love luck made mail main make male many mark mass meal mean meat meet menu mere mild mile milk mill mind mine miss mode mood moon more most move much must name navy near neck need news next nice nine none nose note okay once only open oral over pace pack page paid pain pair palm park part pass past path peak pick pink pipe plan play plot plug plus poem poet pole poll pond pool poor port pose post pull pure push race rail rain rank rare rate read real rear rely rent rest rice rich ride ring rise risk road rock role roll roof room root rope rose rule rush safe said sake sale salt same sand save seat seed seek seem seen self sell send sent ship shoe shop shot show shut sick side sign silk sing sink site size skin slip slow snow soft soil sold sole some song soon sort soul spot star stay step stop such suit sure take tale talk tall tank tape task team tech tell tend term test text than that them then they thin this thus tide tile till time tiny told tone took tool tour town tree trip true tube tune turn twin type unit upon used user vary vast very view vote wage wait wake walk wall want ward warm wash wave ways weak wear week well went were west what when whom wide wife wild will wind wine wing wire wise wish with wood word wore work yard yeah year your zero zone'.split(' ');
+var mode='pw',hist=[];
+function rnd(n){var lim=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function sets(){var s=[];if($('oU').checked)s.push(U);if($('oL').checked)s.push(L);if($('oD').checked)s.push(D);if($('oS').checked)s.push(S);if($('oX').checked)s=s.map(function(x){return x.replace(/[O0Il1|]/g,'')});return s}
+function genPw(){var ss=sets();if(!ss.length){$('oL').checked=true;ss=sets()}var all=ss.join(''),n=+$('len').value,out=[];if($('oE').checked)ss.forEach(function(x){out.push(x[rnd(x.length)])});while(out.length<n)out.push(all[rnd(all.length)]);return{v:shuffle(out).slice(0,n).join(''),bits:n*Math.log2(all.length),f:n+' x log2('+all.length+')'}}
+function genPp(){var n=+$('words').value,w=[];for(var i=0;i<n;i++){var x=WORDS[rnd(WORDS.length)];if($('cap').checked)x=x[0].toUpperCase()+x.slice(1);w.push(x)}var bits=n*Math.log2(WORDS.length),v=w.join($('sep').value);if($('num').checked){v+=$('sep').value+rnd(100);bits+=Math.log2(100)}return{v:v,bits:bits,f:n+' words x log2('+WORDS.length+')'+($('num').checked?' + log2(100)':'')}}
+function fmtTime(s){if(s<1)return'less than a second';var u=[['centuries',3153600000],['years',31536000],['days',86400],['hours',3600],['minutes',60],['seconds',1]];for(var i=0;i<u.length;i++)if(s>=u[i][1]){var v=s/u[i][1];return(v>1e6?v.toExponential(1):Math.round(v).toLocaleString())+' '+u[i][0]}}
+function grade(b){return b<40?['Weak','var(--red)',20]:b<60?['Fair','var(--amber)',45]:b<80?['Strong','var(--cyan)',72]:['Excellent','var(--green)',100]}
+function paint(v){return v.split('').map(function(c){var e=c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c;return /[A-Z]/.test(c)?'<span class="u">'+e+'</span>':/\d/.test(c)?'<span class="d">'+e+'</span>':/[a-z ]/.test(c)?e:'<span class="s">'+e+'</span>'}).join('')}
+function show(r){$('pw').innerHTML=paint(r.v);$('pw').dataset.v=r.v;var g=grade(r.bits);$('bar').style.width=g[2]+'%';$('bar').style.background=g[1];$('label').textContent=g[0];$('label').style.color=g[1];
+ $('bits').textContent=r.bits.toFixed(1)+' bits';$('formula').textContent='H = '+r.f;$('crack').textContent='Offline crack estimate: '+fmtTime(Math.pow(2,r.bits-1)/1e10)}
+function gen(){var r=mode==='pw'?genPw():genPp();show(r);hist.unshift(r.v);hist=hist.slice(0,12);renderHist()}
+function renderHist(){$('hist').innerHTML=hist.map(function(h,i){return '<li><span class="mono">'+h.replace(/</g,'&lt;')+'</span><button class="btn sm" data-i="'+i+'"><i class="fa-regular fa-copy"></i></button></li>'}).join('')||'<p class="muted small">No passwords yet.</p>'}
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){DR.toast('Copied to clipboard')}).catch(function(){DR.toast('Copy not available here')})}
+function analyse(p){var f=[],pool=0;if(/[a-z]/.test(p))pool+=26;if(/[A-Z]/.test(p))pool+=26;if(/\d/.test(p))pool+=10;if(/[^A-Za-z0-9]/.test(p))pool+=33;var bits=p.length*Math.log2(pool||1);
+ var low=p.toLowerCase(),common=['password','qwerty','admin','welcome','letmein','iloveyou','monkey','dragon','123456','abc123','india','gmail'];
+ if(p.length<12)f.push(['bad','Shorter than 12 characters']);if(/(.)\1\1/.test(p)){f.push(['bad','Repeated characters (aaa)']);bits*=.8}
+ if(/(0123|1234|2345|3456|4567|5678|6789|abcd|bcde|cdef|qwer|asdf|zxcv)/i.test(p)){f.push(['bad','Keyboard or alphabet sequence']);bits*=.7}
+ common.forEach(function(c){if(low.indexOf(c)>=0){f.push(['bad','Contains a common word: "'+c+'"']);bits*=.5}});
+ if(/(19|20)\d{2}/.test(p))f.push(['warn','Looks like it contains a year']);
+ if(pool<60&&p.length)f.push(['warn','Uses fewer than three character types']);
+ if(!f.length&&p.length)f.push(['ok','No common weak patterns found']);
+ var g=grade(bits);return{html:(p?'<div class="flag"><b style="color:'+g[1]+'">'+g[0]+'</b>&nbsp;<span class="muted">about '+bits.toFixed(0)+' effective bits, crack estimate '+fmtTime(Math.pow(2,bits-1)/1e10)+'</span></div>':'')+f.map(function(x){var ic=x[0]==='ok'?'circle-check':x[0]==='warn'?'triangle-exclamation':'circle-xmark';var col=x[0]==='ok'?'var(--green)':x[0]==='warn'?'var(--amber)':'var(--red)';return '<div class="flag"><i class="fa-solid fa-'+ic+'" style="color:'+col+'"></i>'+x[1]+'</div>'}).join('')}}
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});mode=b.dataset.mode;$('pwOpts').hidden=mode!=='pw';$('ppOpts').hidden=mode!=='pp';gen()}});
+['len','words'].forEach(function(id){$(id).oninput=function(){$(id==='len'?'lenV':'wV').textContent=this.value;gen()}});
+document.querySelectorAll('#pwOpts input[type=checkbox],#ppOpts input,#sep').forEach(function(x){x.onchange=gen});
+$('gen').onclick=gen;$('copy').onclick=function(){copy($('pw').dataset.v)};
+$('bulk').onclick=function(){for(var i=0;i<10;i++){var r=mode==='pw'?genPw():genPp();hist.unshift(r.v)}hist=hist.slice(0,12);renderHist();DR.toast('10 generated')};
+$('hist').onclick=function(e){var b=e.target.closest('button');if(b)copy(hist[+b.dataset.i])};$('clr').onclick=function(){hist=[];renderHist()};
+$('test').oninput=function(){$('flags').innerHTML=analyse(this.value).html};
+gen();
+})();
+</script>
+</body>
+</html>

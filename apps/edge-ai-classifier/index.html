@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edge AI Image Classifier | Deekshith R</title>
+<meta name="description" content="On-device image classification with MobileNet in TensorFlow.js: upload a photo or use the camera, see top-5 predictions, and benchmark inference latency on the WebGL and CPU backends.">
+<meta name="author" content="Deekshith R">
+<meta property="og:title" content="Edge AI Image Classifier | Deekshith R">
+<meta property="og:description" content="On-device image classification with MobileNet in TensorFlow.js: upload a photo or use the camera, see top-5 predictions, and benchmark inference latency on the WebGL and CPU backends.">
+<script>try{var t=localStorage.getItem('dr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../shared/app.css">
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+<style>
+.drop{border:2px dashed var(--line);border-radius:16px;aspect-ratio:4/3;display:grid;place-items:center;position:relative;overflow:hidden;background:var(--input);transition:.25s;cursor:pointer}
+.drop.over{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 8%,var(--input))}
+.drop img,.drop video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.drop .hint{text-align:center;color:var(--muted);padding:20px}
+.drop .scan{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#38bdf8,transparent);box-shadow:0 0 18px #38bdf8;top:0;display:none}
+.drop.busy .scan{display:block;animation:sc 1s linear infinite}@keyframes sc{to{top:100%}}
+.pred{margin:10px 0}.pred .row{justify-content:space-between;font-size:14px}.pred .bar{height:10px;border-radius:6px;background:var(--panel2);overflow:hidden;margin-top:5px}.pred .bar i{display:block;height:100%;background:var(--grad);width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.samples{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+ <a class="back" href="https://deekshith-r.github.io/Projects/#projects"><i class="fa-solid fa-arrow-left"></i><span>Projects</span></a>
+ <div class="ttl">Edge AI Image Classifier<small>On-device MobileNet inference and latency benchmarking</small></div>
+ <button class="theme-btn" aria-label="Toggle light and dark theme" title="Toggle theme"><i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i></button>
+</div></header>
+<main class="wrap">
+ <section class="hero-mini fade"><span class="kick"><i class="fa-solid fa-microchip"></i> Edge AI project</span>
+  <h1>Edge AI <span class="grad">Image Classifier</span></h1>
+  <p>The same idea as my drone research, in your browser: a compact convolutional network (MobileNet V2, about 14 MB, 1000 ImageNet classes) runs <b>on your device</b>, so the image is never uploaded. Benchmark how fast inference is on your GPU (WebGL) compared with the CPU.</p></section>
+ <div class="grid g2">
+  <div class="panel fade" style="--d:.05s"><div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="chip" id="st">Loading model...</span><div class="row"><label class="btn"><i class="fa-solid fa-upload"></i> Upload<input type="file" id="file" accept="image/*" hidden></label><button class="btn" id="cam"><i class="fa-solid fa-camera"></i> Camera</button><button class="btn pri" id="snap" hidden><i class="fa-solid fa-circle-dot"></i> Classify frame</button></div></div>
+   <div class="drop" id="drop"><div class="hint" id="hint"><i class="fa-solid fa-image" style="font-size:36px"></i><p style="margin-top:8px">Drop an image here, upload one, or use the camera.</p></div><img id="img" alt="" hidden><video id="vid" playsinline muted hidden></video><div class="scan"></div></div>
+   <p class="muted small" style="margin-top:10px">Try a photo of a dog, a laptop, a bicycle, a banana or a coffee mug. MobileNet knows everyday ImageNet objects, not crop diseases: my drone model was trained separately for that.</p></div>
+  <div class="grid" style="align-content:start">
+   <div class="panel fade" style="--d:.1s"><h3><i class="fa-solid fa-list-ol"></i> Top-5 predictions</h3><div id="preds"><p class="muted small">Predictions will appear here.</p></div></div>
+   <div class="panel fade" style="--d:.15s"><h3><i class="fa-solid fa-gauge-high"></i> Latency benchmark</h3><div class="row"><select class="in" id="be" style="width:auto"><option value="webgl">WebGL (GPU)</option><option value="cpu">CPU</option></select><button class="btn" id="bench" disabled>Run 20 inferences</button></div>
+    <div class="grid g3" style="gap:10px;margin-top:12px"><div class="kpi"><span>Mean</span><b id="bm">-</b></div><div class="kpi"><span>p95</span><b id="bp">-</b></div><div class="kpi"><span>Throughput</span><b id="bt">-</b></div></div><p class="muted small" id="binfo" style="margin-top:8px"></p></div>
+  </div>
+ </div>
+</main>
+<footer class="foot">Built by <a href="https://deekshith-r.github.io/">Deekshith R</a>, Assistant Professor, Information Science &amp; Engineering, GM University. Source on <a href="https://github.com/deekshith-r/Projects/tree/main/apps/edge-ai-classifier">GitHub</a>.</footer>
+<script src="../shared/app.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},model=null,stream=null;
+function st(t,c){$('st').textContent=t;$('st').className='chip '+(c||'')}
+async function load(){if(!window.tf||!window.mobilenet){st('Library failed to load','bad');return}try{await tf.setBackend('webgl').catch(function(){});await tf.ready();model=await mobilenet.load({version:2,alpha:1.0});st('Model ready ('+tf.getBackend()+')','ok');$('bench').disabled=false}catch(e){st('Model download failed','bad');DR.toast(e.message)}}
+async function classify(el){if(!model)return DR.toast('Model still loading');$('drop').classList.add('busy');await tf.nextFrame();var t=performance.now(),p=await model.classify(el,5),ms=performance.now()-t;$('drop').classList.remove('busy');
+ $('preds').innerHTML=p.map(function(r,i){return'<div class="pred"><div class="row"><b>'+(i+1)+'. '+r.className.split(',')[0]+'</b><span class="muted">'+(r.probability*100).toFixed(1)+'%</span></div><div class="bar"><i data-w="'+(r.probability*100)+'"></i></div></div>'}).join('')+'<p class="muted small">Inference took '+ms.toFixed(0)+' ms on '+tf.getBackend()+' (first run includes warm-up).</p>';
+ requestAnimationFrame(function(){$('preds').querySelectorAll('i[data-w]').forEach(function(i){i.style.width=i.dataset.w+'%'})})}
+function showImg(src){$('img').onload=function(){classify($('img'))};$('img').src=src;$('img').hidden=false;$('vid').hidden=true;$('hint').hidden=true}
+$('file').onchange=function(){var f=this.files[0];if(f)showImg(URL.createObjectURL(f))};
+var d=$('drop');['dragenter','dragover'].forEach(function(ev){d.addEventListener(ev,function(e){e.preventDefault();d.classList.add('over')})});['dragleave','drop'].forEach(function(ev){d.addEventListener(ev,function(e){e.preventDefault();d.classList.remove('over')})});
+d.addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f&&f.type.indexOf('image')===0)showImg(URL.createObjectURL(f))});d.onclick=function(e){if(e.target===d||e.target.closest('.hint'))$('file').click()};
+$('cam').onclick=async function(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null;$('snap').hidden=true;$('vid').hidden=true;this.innerHTML='<i class="fa-solid fa-camera"></i> Camera';return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('vid').srcObject=stream;await $('vid').play();$('vid').hidden=false;$('img').hidden=true;$('hint').hidden=true;$('snap').hidden=false;this.innerHTML='<i class="fa-solid fa-video-slash"></i> Stop'}catch(e){DR.toast('Camera not available')}};
+$('snap').onclick=function(){classify($('vid'))};
+$('bench').onclick=async function(){var el=!$('vid').hidden?$('vid'):!$('img').hidden?$('img'):null;if(!el){var c=document.createElement('canvas');c.width=c.height=224;var x=c.getContext('2d'),g=x.createLinearGradient(0,0,224,224);g.addColorStop(0,'#38bdf8');g.addColorStop(1,'#c084fc');x.fillStyle=g;x.fillRect(0,0,224,224);el=c}
+ this.disabled=true;var be=$('be').value;try{await tf.setBackend(be);await tf.ready()}catch(e){DR.toast(be+' backend unavailable');this.disabled=false;return}
+ st('Benchmarking on '+tf.getBackend(),'warn');await model.classify(el,1);var ts=[];for(var i=0;i<20;i++){var t=performance.now();await model.classify(el,1);ts.push(performance.now()-t);$('binfo').textContent='Run '+(i+1)+'/20';await tf.nextFrame()}
+ ts.sort(function(a,b){return a-b});var mean=ts.reduce(function(a,b){return a+b},0)/ts.length;$('bm').textContent=mean.toFixed(1)+' ms';$('bp').textContent=ts[18].toFixed(1)+' ms';$('bt').textContent=(1000/mean).toFixed(1)+' fps';
+ $('binfo').textContent='20 runs on '+tf.getBackend()+' after one warm-up run. Real drones use accelerators such as an NPU or GPU module for the same reason WebGL beats the CPU here.';st('Model ready ('+tf.getBackend()+')','ok');this.disabled=false};
+load();
+})();
+</script>
+</body>
+</html>

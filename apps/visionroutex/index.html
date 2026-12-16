@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisionRouteX Smart Mobility Demo | Deekshith R</title>
+<meta name="description" content="Concept demo of AI-assisted smart mobility: live traffic simulation on a city road graph, congestion forecasting, and A* routing that compares the shortest and the fastest route and re-routes on the fly.">
+<meta name="author" content="Deekshith R">
+<meta property="og:title" content="VisionRouteX Smart Mobility Demo | Deekshith R">
+<meta property="og:description" content="Concept demo of AI-assisted smart mobility: live traffic simulation on a city road graph, congestion forecasting, and A* routing that compares the shortest and the fastest route and re-routes on the fly.">
+<script>try{var t=localStorage.getItem('dr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../shared/app.css">
+
+<style>
+#map{width:100%;border-radius:14px;border:1px solid var(--line);cursor:pointer}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp .kpi b{font-size:20px}
+.steps{font-size:13px;max-height:220px;overflow:auto}
+.steps div{padding:6px 0;border-bottom:1px dashed var(--line)}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
+.leg i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+ <a class="back" href="https://deekshith-r.github.io/Projects/#projects"><i class="fa-solid fa-arrow-left"></i><span>Projects</span></a>
+ <div class="ttl">VisionRouteX Smart Mobility Demo<small>Traffic simulation, congestion forecasting and A* routing</small></div>
+ <button class="theme-btn" aria-label="Toggle light and dark theme" title="Toggle theme"><i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i></button>
+</div></header>
+<main class="wrap">
+ <section class="hero-mini fade"><span class="kick"><i class="fa-solid fa-route"></i> M.Tech internship, concept demo</span>
+  <h1>VisionRouteX <span class="grad">Smart Mobility</span></h1>
+  <p>VisionRouteX is an AI-powered smart mobility platform; I completed Phase 1 as my M.Tech internship at SGTB Solutions Pvt. Ltd. This public demo illustrates the core ideas with a simulated city: traffic flows on a road graph, congestion is forecast a few minutes ahead with exponential smoothing, and A* search picks the fastest route using predicted travel times, re-routing when conditions change. It is a teaching demo, not the company's production system.</p></section>
+ <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
+  <div class="panel fade" style="--d:.05s"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3><i class="fa-solid fa-city"></i> City network</h3><div class="row"><button class="btn sm" id="rush">Rush hour: off</button><button class="btn sm" id="inc"><i class="fa-solid fa-triangle-exclamation"></i> Add incident</button><button class="btn sm pri" id="drive"><i class="fa-solid fa-car"></i> Drive route</button></div></div>
+   <canvas id="map" width="820" height="560"></canvas>
+   <div class="leg"><span><i style="background:#22c55e"></i>Free flow</span><span><i style="background:#eab308"></i>Slow</span><span><i style="background:#ef4444"></i>Congested</span><span><i style="background:#38bdf8"></i>Fastest route (A*)</span><span><i style="background:#c084fc"></i>Shortest distance</span><span>Click two junctions to set start and destination</span></div></div>
+  <div class="grid" style="align-content:start">
+   <div class="cmp fade" style="--d:.1s"><div class="kpi"><span>Fastest route ETA</span><b id="eta">-</b></div><div class="kpi"><span>Shortest-distance ETA</span><b id="eta2">-</b></div><div class="kpi"><span>Time saved</span><b id="save">-</b></div><div class="kpi"><span>Nodes expanded by A*</span><b id="exp">-</b></div></div>
+   <div class="panel fade" style="--d:.15s"><h3><i class="fa-solid fa-chart-line"></i> Network congestion (now and forecast)</h3><canvas id="tr" width="360" height="140" style="width:100%"></canvas><p class="muted small">Solid: average congestion now. Dashed: 5-minute forecast from Holt exponential smoothing.</p></div>
+   <div class="panel fade" style="--d:.2s"><h3><i class="fa-solid fa-list-ol"></i> Route log</h3><div class="steps" id="log"></div></div>
+  </div>
+ </div>
+</main>
+<footer class="foot">Built by <a href="https://deekshith-r.github.io/">Deekshith R</a>, Assistant Professor, Information Science &amp; Engineering, GM University. Source on <a href="https://github.com/deekshith-r/Projects/tree/main/apps/visionroutex">GitHub</a>.</footer>
+<script src="../shared/app.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},cv=$('map'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+var N=[],E=[],adj=[],start=0,goal=0,pick=0,route=[],route2=[],rush=false,hist=[],car=null,expanded=0,tick=0;
+function build(){var cols=8,rows=6,k=0;for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){N.push({x:70+c*(W-140)/(cols-1)+(Math.random()-.5)*36,y:60+r*(H-120)/(rows-1)+(Math.random()-.5)*36,name:String.fromCharCode(65+r)+(c+1)});adj.push([])}
+ function link(a,b,major){var d=Math.hypot(N[a].x-N[b].x,N[a].y-N[b].y),e={a:a,b:b,len:d,speed:major?60:40,major:major,cong:Math.random()*.3,pred:0,lvl:0,trend:0,inc:0};E.push(e);adj[a].push(E.length-1);adj[b].push(E.length-1)}
+ for(r=0;r<rows;r++)for(c=0;c<cols;c++){var i=r*cols+c;if(c<cols-1&&Math.random()<.93)link(i,i+1,r===2||r===4);if(r<rows-1&&Math.random()<.9)link(i,i+cols,c===3||c===6);if(c<cols-1&&r<rows-1&&Math.random()<.12)link(i,i+cols+1,false)}
+ start=0;goal=N.length-1}
+function tt(e,usePred){var c=Math.min(.95,usePred?e.pred:e.cong);return e.len/(e.speed*(1-c))*.06}
+function astar(costFn){var vmax=60,h=function(i){return Math.hypot(N[i].x-N[goal].x,N[i].y-N[goal].y)/vmax*.06},g=N.map(function(){return Infinity}),prev=N.map(function(){return-1}),open=[start],closed={};g[start]=0;var n=0;
+ while(open.length){open.sort(function(a,b){return(g[a]+h(a))-(g[b]+h(b))});var u=open.shift();if(closed[u])continue;closed[u]=1;n++;if(u===goal)break;adj[u].forEach(function(ei){var e=E[ei],v=e.a===u?e.b:e.a,nd=g[u]+costFn(e);if(nd<g[v]){g[v]=nd;prev[v]=u;open.push(v)}})}
+ var p=[],u2=goal;if(prev[u2]<0&&u2!==start)return{path:[],n:n};while(u2>=0){p.unshift(u2);u2=prev[u2]}return{path:p,n:n}}
+function edgeOf(a,b){return E[adj[a].find(function(ei){var e=E[ei];return(e.a===a&&e.b===b)||(e.a===b&&e.b===a)})]}
+function cost(p,usePred){var s=0;for(var i=1;i<p.length;i++)s+=tt(edgeOf(p[i-1],p[i]),usePred);return s}
+function plan(log){var r=astar(function(e){return tt(e,true)});var r2=astar(function(e){return e.len/60*.06});var changed=route.join()!==r.path.join();route=r.path;route2=r2.path;expanded=r.n;
+ var a=cost(route,false),b=cost(route2,false);$('eta').textContent=a.toFixed(1)+' min';$('eta2').textContent=b.toFixed(1)+' min';$('save').textContent=Math.max(0,b-a).toFixed(1)+' min';$('exp').textContent=expanded+' / '+N.length;
+ if(log&&changed)addLog('Route '+N[start].name+' to '+N[goal].name+': '+route.map(function(i){return N[i].name}).join(' > ')+' ('+a.toFixed(1)+' min)')}
+function addLog(t){var d=document.createElement('div');d.innerHTML='<span class="muted">'+new Date().toLocaleTimeString()+'</span> '+t;$('log').prepend(d)}
+function simulate(){tick++;var base=rush?.55:.22;E.forEach(function(e,i){var target=base*(e.major?1.15:.85)+.18*Math.sin(tick/40+i)+e.inc;e.cong+= (Math.max(0,Math.min(.92,target+(Math.random()-.5)*.08))-e.cong)*.08;if(e.inc>0)e.inc=Math.max(0,e.inc-.0008);
+ var a=.3,b=.2,l0=e.lvl;e.lvl=a*e.cong+(1-a)*(e.lvl+e.trend);e.trend=b*(e.lvl-l0)+(1-b)*e.trend;e.pred=Math.max(0,Math.min(.95,e.lvl+5*e.trend))});
+ var avg=E.reduce(function(s,e){return s+e.cong},0)/E.length,pr=E.reduce(function(s,e){return s+e.pred},0)/E.length;hist.push([avg,pr]);if(hist.length>120)hist.shift();if(tick%25===0)plan(true)}
+function col(c){return c<.35?'#22c55e':c<.6?'#eab308':'#ef4444'}
+function draw(){x.clearRect(0,0,W,H);x.fillStyle=DR.theme()==='light'?'#eef2f7':'#0a1222';x.fillRect(0,0,W,H);
+ E.forEach(function(e){var A=N[e.a],B=N[e.b];x.strokeStyle=col(e.cong);x.globalAlpha=.85;x.lineWidth=e.major?7:4;x.lineCap='round';x.beginPath();x.moveTo(A.x,A.y);x.lineTo(B.x,B.y);x.stroke();
+  if(e.inc>.05){x.globalAlpha=1;x.fillStyle='#ef4444';x.font='900 16px "Font Awesome 6 Free"';x.fillText('',(A.x+B.x)/2-8,(A.y+B.y)/2+6)}
+  x.globalAlpha=.9;var k=(tick*.01*(1-e.cong)+e.a*.37)%1;x.fillStyle='#f8fafc';x.beginPath();x.arc(A.x+(B.x-A.x)*k,A.y+(B.y-A.y)*k,2,0,7);x.fill()});x.globalAlpha=1;
+ function pathLine(p,c,w,dash){if(p.length<2)return;x.strokeStyle=c;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();p.forEach(function(i,k){k?x.lineTo(N[i].x,N[i].y):x.moveTo(N[i].x,N[i].y)});x.stroke();x.setLineDash([])}
+ pathLine(route2,'rgba(192,132,252,.85)',3,[8,7]);x.shadowColor='#38bdf8';x.shadowBlur=14;pathLine(route,'#38bdf8',4);x.shadowBlur=0;
+ N.forEach(function(n,i){x.fillStyle=i===start?'#38bdf8':i===goal?'#c084fc':DR.theme()==='light'?'#334155':'#cbd5e1';x.beginPath();x.arc(n.x,n.y,i===start||i===goal?9:4.5,0,7);x.fill();if(i===start||i===goal){x.fillStyle=DR.css('--text');x.font='600 12px Inter,sans-serif';x.fillText(i===start?'Start '+n.name:'Destination '+n.name,n.x+12,n.y-10)}});
+ if(car){car.k+=.012*(1-car.e.cong*.8);if(car.k>=1){car.i++;if(car.i>=car.r.length-1){addLog('Arrived at '+N[goal].name);car=null}else{car.k=0;car.e=edgeOf(car.r[car.i],car.r[car.i+1])}}
+  if(car){var A=N[car.r[car.i]],B=N[car.r[car.i+1]];var px=A.x+(B.x-A.x)*car.k,py=A.y+(B.y-A.y)*car.k;x.fillStyle='#f8fafc';x.shadowColor='#38bdf8';x.shadowBlur=16;x.beginPath();x.arc(px,py,7,0,7);x.fill();x.shadowBlur=0}}
+ trend()}
+function trend(){var c=$('tr'),t=c.getContext('2d'),w=c.width,h=c.height;t.clearRect(0,0,w,h);t.strokeStyle=DR.css('--line');t.beginPath();t.moveTo(0,h-1);t.lineTo(w,h-1);t.stroke();
+ [[0,'#38bdf8',[]],[1,'#c084fc',[5,4]]].forEach(function(s){t.strokeStyle=s[1];t.setLineDash(s[2]);t.lineWidth=2;t.beginPath();hist.forEach(function(p,i){var X=i/119*w,Y=h-p[s[0]]*h*1.2-4;i?t.lineTo(X,Y):t.moveTo(X,Y)});t.stroke()});t.setLineDash([])}
+cv.onclick=function(e){var r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*W,my=(e.clientY-r.top)/r.height*H,best=-1,bd=30;N.forEach(function(n,i){var d=Math.hypot(n.x-mx,n.y-my);if(d<bd){bd=d;best=i}});if(best<0)return;
+ if(pick===0){start=best;pick=1;DR.toast('Start set to '+N[best].name+'. Now click a destination.')}else{goal=best;pick=0;car=null;plan(true)}plan(false)};
+$('rush').onclick=function(){rush=!rush;this.textContent='Rush hour: '+(rush?'on':'off');addLog(rush?'Rush hour traffic building up':'Traffic easing')};
+$('inc').onclick=function(){var cand=route.length>2?edgeOf(route[Math.floor(route.length/2)-1],route[Math.floor(route.length/2)]):E[Math.floor(Math.random()*E.length)];cand.inc=.6;addLog('Incident reported between '+N[cand.a].name+' and '+N[cand.b].name+'. Forecast updating.')};
+$('drive').onclick=function(){if(route.length<2)return;car={r:route.slice(),i:0,k:0,e:edgeOf(route[0],route[1])};addLog('Vehicle departed '+N[start].name)};
+build();for(var i=0;i<60;i++)simulate();plan(true);(function loop(){simulate();draw();requestAnimationFrame(loop)})();
+})();
+</script>
+</body>
+</html>
