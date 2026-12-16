@@ -3,155 +3,275 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Research &amp; Projects | Deekshith R</title>
-<meta name="description" content="Research and projects by Deekshith R, Assistant Professor, Information Science and Engineering, GM University.">
+<title>Research &amp; Projects | Deekshith R, GM University</title>
+<meta name="description" content="Research and projects by Deekshith R, Assistant Professor, Information Science and Engineering, GM University: Edge AI for agricultural drones, smart mobility and academic software projects.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Research &amp; Projects | Deekshith R">
+<meta property="og:description" content="Edge AI research, the IJERT publication, M.Tech and academic projects.">
+<meta property="og:url" content="https://deekshith-r.github.io/Projects/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060d1b">
 <link rel="icon" href="assets/img/DB.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-:root{--navy:#0d2440;--navy2:#16365c;--ink:#1d2733;--muted:#5b6776;--line:#e3e8ef;--bg:#f6f8fb;--accent:#c9973b}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+:root{--bg:#060d1b;--bg2:#091427;--card:rgba(255,255,255,.035);--card2:rgba(255,255,255,.06);--line:rgba(148,163,184,.14);--text:#e7eef8;--muted:#9aa8bd;--cyan:#38bdf8;--indigo:#818cf8;--violet:#c084fc;--gold:#f5b544;--grad:linear-gradient(110deg,#38bdf8 0%,#818cf8 55%,#c084fc 100%);--r:18px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
-.layout{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
-aside{background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;padding:36px 26px;position:sticky;top:0;height:100vh;overflow:auto}
-.mono{width:96px;height:96px;border-radius:50%;border:4px solid rgba(201,151,59,.7);display:grid;place-items:center;font-family:'Playfair Display',serif;font-size:36px;color:var(--accent);margin-bottom:16px}
-aside h1{font-family:'Playfair Display',serif;font-size:24px}
-aside .role{color:#b9c6d6;font-size:13.5px;margin:6px 0 20px}
-aside nav a{display:flex;align-items:center;gap:10px;padding:9px 0;color:#cfd8e3;font-size:14px;border-bottom:1px solid rgba(255,255,255,.08)}
-aside nav a:hover{color:var(--accent)}
-.social{display:flex;gap:10px;margin-top:22px}
-.social a{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);font-size:15px}
-.social a:hover{background:var(--accent);color:var(--navy);border-color:var(--accent)}
-main{padding:48px 48px 64px;max-width:1000px}
-section{margin-bottom:56px}
-h2{font-family:'Playfair Display',serif;font-size:30px;color:var(--navy)}
-h2:after{content:"";display:block;width:50px;height:3px;background:var(--accent);margin:10px 0 24px}
-.intro{color:var(--muted);margin:-10px 0 24px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;transition:.2s;display:flex;flex-direction:column}
-.card:hover{box-shadow:0 12px 28px rgba(13,36,64,.1);transform:translateY(-3px)}
-.card.feature{grid-column:1/-1;border-left:4px solid var(--accent)}
-.meta{font-size:12.5px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
-.card h3{font-size:17px;color:var(--navy);margin-bottom:8px;line-height:1.4}
-.card p{font-size:14.5px;color:#46525f;flex:1}
-.tags{margin-top:12px}
-.tag{display:inline-block;font-size:12px;padding:4px 10px;border-radius:20px;background:#eef2f7;color:var(--navy2);margin:6px 6px 0 0;font-weight:500}
-.link{margin-top:14px;font-size:14px;font-weight:600;color:var(--navy2)}
-.link:hover{color:var(--accent)}
-.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
-.skills .card h3{font-size:15px;text-transform:uppercase;letter-spacing:.6px}
-footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:20px}
-@media(max-width:860px){.layout{grid-template-columns:1fr}aside{position:relative;height:auto}main{padding:32px 20px}}
+h1,h2,h3{font-family:Poppins,Inter,sans-serif;letter-spacing:-.02em}
+.wrap{width:min(1180px,92%);margin:0 auto}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+.spot{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(520px circle at var(--mx,50%) var(--my,30%),rgba(129,140,248,.07),transparent 70%)}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--grad);z-index:100;box-shadow:0 0 12px rgba(56,189,248,.7)}
+header{position:fixed;top:14px;left:0;right:0;z-index:90}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 10px 18px;border:1px solid var(--line);background:rgba(8,16,32,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:16px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Poppins,sans-serif;font-weight:700}
+.logo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--grad);color:#05101f;font-weight:800;font-size:14px}
+.links{display:flex;gap:4px;list-style:none}
+.links a{display:block;padding:8px 14px;border-radius:10px;font-size:14px;color:var(--muted);font-weight:500;transition:.25s}
+.links a:hover{color:var(--text);background:var(--card2)}
+.menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--text);width:40px;height:40px;border-radius:10px;cursor:pointer}
+
+.hero{position:relative;min-height:78vh;display:flex;align-items:center;padding:140px 0 90px;overflow:hidden;z-index:2}
+#field{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero:after{content:"";position:absolute;inset:auto 0 0 0;height:160px;background:linear-gradient(180deg,transparent,var(--bg));z-index:-1}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan)}
+.kicker:before{content:"";width:28px;height:2px;background:var(--grad)}
+.hero h1{font-size:clamp(46px,7.5vw,92px);line-height:1.02;font-weight:800;margin:18px 0 18px}
+.hero h1 .w{display:inline-block;opacity:0;transform:translateY(40px);animation:up 1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.hero p{color:var(--muted);font-size:18px;max-width:620px}
+.counts{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.counts div{padding:14px 20px;border:1px solid var(--line);border-radius:14px;background:rgba(9,20,39,.6);backdrop-filter:blur(10px)}
+.counts b{font-family:Poppins,sans-serif;font-size:26px;margin-right:8px}
+.counts span{color:var(--muted);font-size:14px}
+
+section{position:relative;z-index:2;padding:90px 0}
+.head{margin-bottom:40px;max-width:760px}
+.head h2{font-size:clamp(30px,4vw,46px);line-height:1.12;margin:12px 0}
+.head p{color:var(--muted)}
+
+.pub{position:relative;border-radius:26px;padding:2px;background:var(--line)}
+.pub:before{content:"";position:absolute;inset:0;border-radius:26px;padding:2px;background:conic-gradient(from var(--ang),#38bdf8,#818cf8,#c084fc,#38bdf8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rot 6s linear infinite}
+@keyframes rot{to{--ang:360deg}}
+.pub-in{position:relative;border-radius:24px;background:linear-gradient(140deg,#0d1d3a,#0a1426);padding:44px;display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:center;overflow:hidden}
+.pub .meta{font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan)}
+.pub h3{font-size:clamp(21px,2.3vw,28px);line-height:1.35;margin:12px 0}
+.pub p{color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.acts a{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card2);transition:.25s}
+.acts a.primary{background:var(--grad);color:#05101f;border:0}
+.acts a:hover{transform:translateY(-3px)}
+.pipeline{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(6,13,27,.55);font-size:14.5px;opacity:.35;transition:opacity .5s,border-color .5s,box-shadow .5s}
+.step.on{opacity:1;border-color:rgba(56,189,248,.5);box-shadow:0 0 24px rgba(56,189,248,.18)}
+.step i{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(56,189,248,.25),rgba(192,132,252,.25));color:#fff}
+
+.filters{display:inline-flex;gap:6px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:30px;flex-wrap:wrap}
+.filters button{border:0;background:none;color:var(--muted);font:600 14px Inter,sans-serif;padding:10px 18px;border-radius:10px;cursor:pointer;transition:.25s}
+.filters button.on{background:var(--grad);color:#05101f}
+.filters button:not(.on):hover{color:var(--text);background:var(--card2)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:28px;transition:transform .2s ease-out,border-color .3s,box-shadow .3s,opacity .4s,scale .4s;transform-style:preserve-3d}
+.card.hide{display:none}
+.card.pop{animation:pop .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;scale:.92}to{opacity:1;scale:1}}
+.card:hover{border-color:rgba(129,140,248,.45);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+[data-tilt]:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.09),transparent 45%)}
+[data-tilt]:hover:after{opacity:1}
+.icon{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:20px;color:#fff;background:linear-gradient(135deg,rgba(56,189,248,.25),rgba(192,132,252,.25));border:1px solid rgba(129,140,248,.35);margin-bottom:18px;transform:translateZ(30px)}
+.card .cat{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px}
+.card h3{font-size:19px;line-height:1.35;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14.5px;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tags span{font-size:12px;padding:4px 11px;border-radius:30px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);color:#bfe6fb}
+.card .go{margin-top:18px;font-size:14px;font-weight:600;color:var(--cyan);display:inline-flex;gap:8px;align-items:center}
+.card .go i{transition:transform .25s}
+.card:hover .go i{transform:translateX(4px)}
+
+.skills{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.skill{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:24px}
+.skill h3{font-size:16px;display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.skill h3 i{color:var(--violet)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:13px;padding:6px 12px;border-radius:10px;background:var(--card2);border:1px solid var(--line);transition:.25s}
+.chips span:hover{border-color:var(--cyan);color:#fff;box-shadow:0 0 18px rgba(56,189,248,.25)}
+
+.cta{border:1px solid var(--line);border-radius:28px;padding:56px;text-align:center;background:linear-gradient(140deg,rgba(29,78,216,.2),rgba(124,58,237,.16));position:relative;overflow:hidden}
+.cta h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:12px}
+.cta p{color:#c3cede;margin-bottom:26px}
+.cta .acts{justify-content:center}
+footer{position:relative;z-index:2;padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
+
+.js .reveal{opacity:0;translate:0 36px;transition:opacity .9s cubic-bezier(.2,.8,.2,1),translate .9s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.js .reveal.in{opacity:1;translate:0 0}
+@media(max-width:980px){.grid{grid-template-columns:1fr 1fr}.skills{grid-template-columns:1fr 1fr}.pub-in{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .links{position:fixed;top:78px;left:4%;right:4%;flex-direction:column;padding:12px;border:1px solid var(--line);border-radius:16px;background:rgba(6,13,27,.96);transform:translateY(-12px);opacity:0;pointer-events:none;transition:.25s}
+ .links.open{transform:none;opacity:1;pointer-events:auto}
+ .menu-btn{display:block}
+ .grid,.skills{grid-template-columns:1fr}
+ .pub-in,.cta{padding:28px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.js .reveal{opacity:1;translate:none}.hero h1 .w{opacity:1;transform:none}.step{opacity:1}}
 </style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<div class="layout">
-<aside>
- <div class="mono">DR</div>
- <h1>Deekshith R</h1>
- <div class="role">Assistant Professor<br>Information Science &amp; Engineering<br>GM University, Davanagere</div>
- <nav>
-  <a href="#research"><i class="fa-solid fa-flask"></i> Research</a>
-  <a href="#projects"><i class="fa-solid fa-diagram-project"></i> Academic Projects</a>
-  <a href="#web"><i class="fa-solid fa-globe"></i> Web Projects</a>
-  <a href="#skills"><i class="fa-solid fa-layer-group"></i> Skills</a>
-  <a href="https://deekshith-r.github.io/"><i class="fa-solid fa-house"></i> Main Website</a>
- </nav>
- <div class="social">
-  <a href="https://www.linkedin.com/in/deekshith-r-008176207/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-  <a href="https://github.com/deekshith-r" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
-  <a href="mailto:deekshithr2002@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+<div class="progress" id="progress"></div>
+<div class="spot" id="spot"></div>
+<header>
+ <div class="wrap">
+  <nav class="nav">
+   <a href="https://deekshith-r.github.io/" class="brand"><span class="logo">DR</span>Deekshith R</a>
+   <ul class="links" id="links">
+    <li><a href="https://deekshith-r.github.io/">Home</a></li>
+    <li><a href="#spotlight">Research</a></li>
+    <li><a href="#work">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="https://deekshith-r.github.io/#contact">Contact</a></li>
+   </ul>
+   <button class="menu-btn" id="menuBtn" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+  </nav>
  </div>
-</aside>
-<main>
- <section id="research">
-  <h2>Research</h2>
-  <p class="intro">Edge AI for precision agriculture and AI-driven mobility systems.</p>
-  <div class="cards">
-   <div class="card feature">
-    <div class="meta">Journal Article &middot; IJERT Vol. 15, Issue 11, Nov 2026</div>
-    <h3>Edge AI for Autonomous Agricultural Drone Data Processing: Onboard Real-Time MobileNetV3 Inference with RPLiDAR Sensor Fusion for Instant In-Flight Crop Health Monitoring</h3>
-    <p>Deekshith R, Pooja M V. An Edge AI drone framework that performs machine learning inference, LiDAR processing, sensor fusion and health reporting on the drone itself, in real time.</p>
-    <div class="tags"><span class="tag">Edge AI</span><span class="tag">MobileNetV3</span><span class="tag">RPLiDAR</span><span class="tag">Sensor Fusion</span><span class="tag">UAV</span></div>
-    <a class="link" href="https://doi.org/10.5281/zenodo.24305974" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> DOI: 10.5281/zenodo.24305974</a>
-   </div>
-   <div class="card">
-    <div class="meta">M.Tech Project &middot; GM University</div>
-    <h3>Autonomous Agricultural Drone for Real-Time Crop Health Assessment</h3>
-    <p>Deep learning and sensor fusion for crop health and disease classification of paddy, maize, coconut, sugarcane and arecanut.</p>
-    <div class="tags"><span class="tag">Deep Learning</span><span class="tag">Flask</span><span class="tag">Three.js</span></div>
-   </div>
-   <div class="card">
-    <div class="meta">Internship &middot; SGTB Solutions Pvt. Ltd.</div>
-    <h3>VisionRouteX: AI-Powered Smart Mobility Platform</h3>
-    <p>Phase 1 of an AI-powered smart mobility platform, completed as the M.Tech internship project.</p>
-    <div class="tags"><span class="tag">Artificial Intelligence</span><span class="tag">Smart Mobility</span></div>
+</header>
+
+<section class="hero">
+ <canvas id="field" aria-hidden="true"></canvas>
+ <div class="wrap">
+  <span class="kicker">Portfolio</span>
+  <h1><span class="w">Research</span> <span class="w grad-text" style="animation-delay:.12s">&amp; Projects</span></h1>
+  <p class="reveal">From Edge AI on agricultural drones to AI-driven mobility and the software projects that started it all.</p>
+  <div class="counts reveal" style="--d:.15s">
+   <div><b class="grad-text">1</b><span>Journal publication</span></div>
+   <div><b class="grad-text">2</b><span>Research projects</span></div>
+   <div><b class="grad-text">10</b><span>Academic and web projects</span></div>
+  </div>
+ </div>
+</section>
+
+<section id="spotlight">
+ <div class="wrap">
+  <div class="head reveal"><span class="kicker">Spotlight</span><h2>Published <span class="grad-text">research</span></h2></div>
+  <div class="pub reveal">
+   <div class="pub-in">
+    <div>
+     <div class="meta">IJERT &nbsp;|&nbsp; Vol. 15, Issue 11 &nbsp;|&nbsp; November 2026</div>
+     <h3>Edge AI for Autonomous Agricultural Drone Data Processing: Onboard Real-Time MobileNetV3 Inference with RPLiDAR Sensor Fusion for Instant In-Flight Crop Health Monitoring</h3>
+     <p>Deekshith R, Pooja M V. An Edge AI drone framework that performs machine learning inference, LiDAR processing, sensor fusion and health reporting on the drone itself, in real time.</p>
+     <div class="acts">
+      <a class="primary" href="https://www.ijert.org/edge-ai-for-autonomous-agricultural-drone-data-processing-onboard-real-time-mobilenetv3-inference-with-rplidar-sensor-fusion-for-instant-in-flight-crop-health-monitoring-ijertv15is110602" target="_blank" rel="noopener"><i class="fa-solid fa-book-open"></i> Read the paper</a>
+      <a href="https://doi.org/10.5281/zenodo.24305974" target="_blank" rel="noopener"><i class="fa-solid fa-link"></i> DOI</a>
+     </div>
+    </div>
+    <div class="pipeline" id="pipeline" aria-label="Processing pipeline">
+     <div class="step"><i class="fa-solid fa-camera"></i>Capture crop imagery in flight</div>
+     <div class="step"><i class="fa-solid fa-microchip"></i>MobileNetV3 inference on board</div>
+     <div class="step"><i class="fa-solid fa-satellite-dish"></i>Fuse with RPLiDAR measurements</div>
+     <div class="step"><i class="fa-solid fa-chart-line"></i>Report crop health in real time</div>
+    </div>
    </div>
   </div>
- </section>
+ </div>
+</section>
 
- <section id="projects">
-  <h2>Academic Projects</h2>
-  <p class="intro">Projects completed during the B.E. in Artificial Intelligence and Machine Learning.</p>
-  <div class="cards">
-   <div class="card">
-    <div class="meta">Machine Learning</div>
-    <h3>Stock Price Prediction</h3>
-    <p>Forecasting stock prices with LSTM and random forest models.</p>
-    <div class="tags"><span class="tag">Python</span><span class="tag">LSTM</span></div>
-   </div>
-   <div class="card">
-    <div class="meta">Computer Vision</div>
-    <h3>Attendance Marking System</h3>
-    <p>Face detection and identification with digital image processing to mark attendance.</p>
-    <div class="tags"><span class="tag">Image Processing</span><span class="tag">Python</span></div>
-   </div>
-   <div class="card">
-    <div class="meta">Python</div>
-    <h3>Library Management System</h3>
-    <p>Automates library operations, including book borrowing, returns and resource management.</p>
-    <a class="link" href="https://github.com/deekshith-r/Library-Management-System" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View code</a>
-   </div>
-   <div class="card">
-    <div class="meta">Web &amp; Database</div>
-    <h3>Criminal Record Management System</h3>
-    <p>Web application to maintain records, built with HTML, CSS, PHP and MySQL.</p>
-    <div class="tags"><span class="tag">PHP</span><span class="tag">MySQL</span></div>
-   </div>
-   <div class="card">
-    <div class="meta">Python</div>
-    <h3>Password Generator</h3>
-    <p>Generates random, secure passwords.</p>
-    <a class="link" href="https://github.com/deekshith-r/Password-Generator-" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View code</a>
-   </div>
+<section id="work">
+ <div class="wrap">
+  <div class="head reveal"><span class="kicker">Work</span><h2>All <span class="grad-text">projects</span></h2><p>Filter by category.</p></div>
+  <div class="filters reveal" role="tablist">
+   <button class="on" data-f="all">All</button><button data-f="research">Research</button><button data-f="academic">Academic</button><button data-f="web">Web</button>
   </div>
- </section>
-
- <section id="web">
-  <h2>Web Projects</h2>
-  <div class="cards">
-   <div class="card"><div class="meta">HTML / CSS / JS</div><h3>Personal Website</h3><p>Academic portfolio website.</p><a class="link" href="https://deekshith-r.github.io/"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open</a></div>
-   <div class="card"><div class="meta">HTML / CSS</div><h3>Profile Card</h3><p>Responsive digital profile card.</p><a class="link" href="https://deekshith-r.github.io/profilecard.github.io/"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open</a></div>
-   <div class="card"><div class="meta">HTML / CSS / JS</div><h3>Calculator</h3><p>Browser-based calculator.</p><a class="link" href="https://deekshith-r.github.io/Calculator/"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open</a></div>
-   <div class="card"><div class="meta">HTML / CSS</div><h3>Login Form</h3><p>Animated login form interface.</p><a class="link" href="https://deekshith-r.github.io/Loginform/"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open</a></div>
-   <div class="card"><div class="meta">HTML / CSS / JS</div><h3>Timer</h3><p>Countdown timer application.</p><a class="link" href="https://deekshith-r.github.io/Timer/"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open</a></div>
+  <div class="grid" id="grid">
+   <article class="card reveal" data-cat="research" data-tilt="7"><div class="icon"><i class="fa-solid fa-helicopter"></i></div><div class="cat">Research &nbsp;|&nbsp; M.Tech</div><h3>Autonomous Agricultural Drone for Real-Time Crop Health Assessment</h3><p>Deep learning and sensor fusion for crop health and disease classification of paddy, maize, coconut, sugarcane and arecanut.</p><div class="tags"><span>Deep Learning</span><span>RPLiDAR</span><span>Flask</span><span>Three.js</span></div></article>
+   <article class="card reveal" data-cat="research" data-tilt="7" style="--d:.08s"><div class="icon"><i class="fa-solid fa-route"></i></div><div class="cat">Research &nbsp;|&nbsp; Internship</div><h3>VisionRouteX: AI-Powered Smart Mobility Platform</h3><p>Phase 1 of an AI-powered smart mobility platform, completed at SGTB Solutions Pvt. Ltd.</p><div class="tags"><span>Artificial Intelligence</span><span>Smart Mobility</span></div></article>
+   <article class="card reveal" data-cat="academic" data-tilt="7" style="--d:.16s"><div class="icon"><i class="fa-solid fa-chart-area"></i></div><div class="cat">Academic &nbsp;|&nbsp; Machine Learning</div><h3>Stock Price Prediction</h3><p>Forecasting stock prices with LSTM and random forest models.</p><div class="tags"><span>Python</span><span>LSTM</span></div></article>
+   <article class="card reveal" data-cat="academic" data-tilt="7"><div class="icon"><i class="fa-solid fa-user-check"></i></div><div class="cat">Academic &nbsp;|&nbsp; Computer Vision</div><h3>Attendance Marking System</h3><p>Face detection and identification with digital image processing to mark attendance.</p><div class="tags"><span>Image Processing</span><span>Python</span></div></article>
+   <article class="card reveal" data-cat="academic" data-tilt="7" style="--d:.08s"><div class="icon"><i class="fa-solid fa-book"></i></div><div class="cat">Academic &nbsp;|&nbsp; Python</div><h3>Library Management System</h3><p>Automates library operations, including borrowing, returns and resource management.</p><a class="go" href="https://github.com/deekshith-r/Library-Management-System" target="_blank" rel="noopener">View code <i class="fa-solid fa-arrow-right"></i></a></article>
+   <article class="card reveal" data-cat="academic" data-tilt="7" style="--d:.16s"><div class="icon"><i class="fa-solid fa-scale-balanced"></i></div><div class="cat">Academic &nbsp;|&nbsp; Web and Database</div><h3>Criminal Record Management System</h3><p>Web application to maintain records, built with HTML, CSS, PHP and MySQL.</p><div class="tags"><span>PHP</span><span>MySQL</span></div></article>
+   <article class="card reveal" data-cat="academic" data-tilt="7"><div class="icon"><i class="fa-solid fa-key"></i></div><div class="cat">Academic &nbsp;|&nbsp; Python</div><h3>Password Generator</h3><p>Generates random, secure passwords.</p><a class="go" href="https://github.com/deekshith-r/Password-Generator-" target="_blank" rel="noopener">View code <i class="fa-solid fa-arrow-right"></i></a></article>
+   <article class="card reveal" data-cat="web" data-tilt="7" style="--d:.08s"><div class="icon"><i class="fa-solid fa-globe"></i></div><div class="cat">Web</div><h3>Academic Portfolio</h3><p>Personal academic website with an interactive 3D network hero.</p><a class="go" href="https://deekshith-r.github.io/">Open <i class="fa-solid fa-arrow-right"></i></a></article>
+   <article class="card reveal" data-cat="web" data-tilt="7" style="--d:.16s"><div class="icon"><i class="fa-solid fa-id-card"></i></div><div class="cat">Web</div><h3>Digital Profile Card</h3><p>3D flip card with a scannable QR code.</p><a class="go" href="https://deekshith-r.github.io/profilecard.github.io/">Open <i class="fa-solid fa-arrow-right"></i></a></article>
+   <article class="card reveal" data-cat="web" data-tilt="7"><div class="icon"><i class="fa-solid fa-calculator"></i></div><div class="cat">Web</div><h3>Calculator</h3><p>Browser-based calculator built with HTML, CSS and JavaScript.</p><a class="go" href="https://deekshith-r.github.io/Calculator/">Open <i class="fa-solid fa-arrow-right"></i></a></article>
+   <article class="card reveal" data-cat="web" data-tilt="7" style="--d:.08s"><div class="icon"><i class="fa-solid fa-right-to-bracket"></i></div><div class="cat">Web</div><h3>Login Form</h3><p>Animated login form interface.</p><a class="go" href="https://deekshith-r.github.io/Loginform/">Open <i class="fa-solid fa-arrow-right"></i></a></article>
+   <article class="card reveal" data-cat="web" data-tilt="7" style="--d:.16s"><div class="icon"><i class="fa-solid fa-stopwatch"></i></div><div class="cat">Web</div><h3>Timer</h3><p>Countdown timer application.</p><a class="go" href="https://deekshith-r.github.io/Timer/">Open <i class="fa-solid fa-arrow-right"></i></a></article>
   </div>
- </section>
+ </div>
+</section>
 
- <section id="skills">
-  <h2>Skills</h2>
+<section id="skills">
+ <div class="wrap">
+  <div class="head reveal"><span class="kicker">Toolkit</span><h2>Skills &amp; <span class="grad-text">technologies</span></h2></div>
   <div class="skills">
-   <div class="card"><h3>AI &amp; Data</h3><div class="tags"><span class="tag">Edge AI</span><span class="tag">Deep Learning</span><span class="tag">Computer Vision</span><span class="tag">Machine Learning</span><span class="tag">Data Mining</span></div></div>
-   <div class="card"><h3>Data Engineering</h3><div class="tags"><span class="tag">Apache Spark</span><span class="tag">ETL Pipelines</span><span class="tag">SQL</span><span class="tag">Big Data Analytics</span></div></div>
-   <div class="card"><h3>Systems</h3><div class="tags"><span class="tag">Computer Networks</span><span class="tag">Network Simulation</span><span class="tag">File Structures</span><span class="tag">Data Structures</span></div></div>
-   <div class="card"><h3>Programming</h3><div class="tags"><span class="tag">Python</span><span class="tag">C / C++</span><span class="tag">Flask</span><span class="tag">HTML / CSS / JS</span></div></div>
+   <div class="skill reveal"><h3><i class="fa-solid fa-brain"></i>AI and Data</h3><div class="chips"><span>Edge AI</span><span>Deep Learning</span><span>Computer Vision</span><span>Machine Learning</span><span>Data Mining</span></div></div>
+   <div class="skill reveal" style="--d:.08s"><h3><i class="fa-solid fa-database"></i>Data Engineering</h3><div class="chips"><span>Apache Spark</span><span>ETL Pipelines</span><span>SQL</span><span>Big Data Analytics</span><span>Real-time Processing</span></div></div>
+   <div class="skill reveal" style="--d:.16s"><h3><i class="fa-solid fa-network-wired"></i>Systems</h3><div class="chips"><span>Computer Networks</span><span>Network Simulation</span><span>File Structures</span><span>Data Structures</span></div></div>
+   <div class="skill reveal" style="--d:.24s"><h3><i class="fa-solid fa-code"></i>Programming</h3><div class="chips"><span>Python</span><span>C and C++</span><span>Flask</span><span>Three.js</span><span>HTML, CSS, JS</span></div></div>
   </div>
- </section>
- <footer>&copy; <span id="yr"></span> Deekshith R &middot; GM University, Davanagere</footer>
-</main>
-</div>
-<script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <div class="cta reveal">
+   <h2>Interested in <span class="grad-text">collaborating</span>?</h2>
+   <p>Explore the full academic portfolio or get in touch about research in Edge AI and data engineering.</p>
+   <div class="acts"><a class="primary" href="https://deekshith-r.github.io/"><i class="fa-solid fa-house"></i> Main portfolio</a><a href="https://github.com/deekshith-r" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> GitHub</a><a href="mailto:deekshithr2002@gmail.com"><i class="fa-solid fa-envelope"></i> Email</a></div>
+  </div>
+ </div>
+</section>
+
+<footer>&copy; <span id="yr"></span> Deekshith R &nbsp;|&nbsp; Department of Information Science &amp; Engineering, GM University</footer>
+
+<script>
+(function(){
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+document.getElementById('yr').textContent=new Date().getFullYear();
+var bar=document.getElementById('progress');
+addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+var menu=document.getElementById('links');document.getElementById('menuBtn').addEventListener('click',function(){menu.classList.toggle('open')});
+var rObs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');rObs.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(function(el){rObs.observe(el)});
+
+/* pipeline steps light up in sequence */
+var steps=document.querySelectorAll('#pipeline .step'),si=0;
+if(reduce){steps.forEach(function(s){s.classList.add('on')})}else{setInterval(function(){steps.forEach(function(s,i){s.classList.toggle('on',i<=si)});si=(si+1)%(steps.length+1)},900)}
+
+/* filters */
+var btns=document.querySelectorAll('.filters button'),cards=document.querySelectorAll('#grid .card');
+btns.forEach(function(b){b.addEventListener('click',function(){btns.forEach(function(x){x.classList.toggle('on',x===b)});var f=b.dataset.f;cards.forEach(function(c){var show=f==='all'||c.dataset.cat===f;c.classList.toggle('hide',!show);if(show){c.classList.add('in');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}})})});
+
+if(fine&&!reduce){
+ var spot=document.getElementById('spot'),raf=0,mx=0,my=0;
+ addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY;if(!raf)raf=requestAnimationFrame(function(){spot.style.setProperty('--mx',mx+'px');spot.style.setProperty('--my',my+'px');raf=0})},{passive:true});
+ document.querySelectorAll('[data-tilt]').forEach(function(el){var m=+el.dataset.tilt||8;
+  el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;el.style.transform='perspective(1000px) rotateX('+((.5-py)*m)+'deg) rotateY('+((px-.5)*m)+'deg)';el.style.setProperty('--gx',px*100+'%');el.style.setProperty('--gy',py*100+'%')});
+  el.addEventListener('pointerleave',function(){el.style.transform=''})});
+}
+
+/* constellation field */
+var cv=document.getElementById('field');
+if(cv&&cv.getContext){
+ var ctx=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2),W,H,ps=[],mouse={x:-999,y:-999},vis=true;
+ function size(){var r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);var n=Math.round(Math.min(110,W*H/11000));ps=[];for(var i=0;i<n;i++)ps.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,z:Math.random()})}
+ size();addEventListener('resize',size);
+ cv.parentElement.addEventListener('pointermove',function(e){var r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
+ cv.parentElement.addEventListener('pointerleave',function(){mouse.x=mouse.y=-999});
+ function draw(){ctx.clearRect(0,0,W,H);
+  var g=ctx.createRadialGradient(W*.75,H*.3,0,W*.75,H*.3,W*.6);g.addColorStop(0,'rgba(99,102,241,.18)');g.addColorStop(1,'rgba(6,13,27,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(var i=0;i<ps.length;i++){var p=ps[i];if(!reduce){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;var dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.sqrt(dx*dx+dy*dy);if(d<130){p.x+=dx/d*1.2;p.y+=dy/d*1.2}}
+   for(var j=i+1;j<ps.length;j++){var q=ps[j],ex=p.x-q.x,ey=p.y-q.y,dd=ex*ex+ey*ey;if(dd<15000){ctx.strokeStyle='rgba(129,170,248,'+(.22*(1-dd/15000)).toFixed(3)+')';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}}
+   ctx.fillStyle=p.z>.5?'rgba(125,211,252,.85)':'rgba(192,132,252,.7)';ctx.beginPath();ctx.arc(p.x,p.y,1+p.z*1.8,0,6.283);ctx.fill()}
+ }
+ function loop(){if(vis)draw();requestAnimationFrame(loop)}
+ if(reduce)draw();else{loop();new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(cv)}
+}
+})();
+</script>
 </body>
 </html>
