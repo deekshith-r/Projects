@@ -1,322 +1,157 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8">
-  <meta content="width=device-width, initial-scale=1.0" name="viewport">
-
-  <title>Projects</title>
-  <meta content="" name="description">
-  <meta content="" name="keywords">
-
-  <!-- Favicons -->
-  <link href="assets/img/DB.png" rel="icon">
-  <link href="//maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css" rel="stylesheet">
-  <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
- 
-
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
-
-  <!-- Vendor CSS Files -->
-  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
-  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
-  <link href="assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
-  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
-  <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
-
-  <!-- Template Main CSS File -->
-  <link href="assets/css/style.css" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research &amp; Projects | Deekshith R</title>
+<meta name="description" content="Research and projects by Deekshith R, Assistant Professor, Information Science and Engineering, GM University.">
+<link rel="icon" href="assets/img/DB.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--navy:#0d2440;--navy2:#16365c;--ink:#1d2733;--muted:#5b6776;--line:#e3e8ef;--bg:#f6f8fb;--accent:#c9973b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+a{color:inherit;text-decoration:none}
+.layout{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+aside{background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;padding:36px 26px;position:sticky;top:0;height:100vh;overflow:auto}
+.mono{width:96px;height:96px;border-radius:50%;border:4px solid rgba(201,151,59,.7);display:grid;place-items:center;font-family:'Playfair Display',serif;font-size:36px;color:var(--accent);margin-bottom:16px}
+aside h1{font-family:'Playfair Display',serif;font-size:24px}
+aside .role{color:#b9c6d6;font-size:13.5px;margin:6px 0 20px}
+aside nav a{display:flex;align-items:center;gap:10px;padding:9px 0;color:#cfd8e3;font-size:14px;border-bottom:1px solid rgba(255,255,255,.08)}
+aside nav a:hover{color:var(--accent)}
+.social{display:flex;gap:10px;margin-top:22px}
+.social a{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);font-size:15px}
+.social a:hover{background:var(--accent);color:var(--navy);border-color:var(--accent)}
+main{padding:48px 48px 64px;max-width:1000px}
+section{margin-bottom:56px}
+h2{font-family:'Playfair Display',serif;font-size:30px;color:var(--navy)}
+h2:after{content:"";display:block;width:50px;height:3px;background:var(--accent);margin:10px 0 24px}
+.intro{color:var(--muted);margin:-10px 0 24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;transition:.2s;display:flex;flex-direction:column}
+.card:hover{box-shadow:0 12px 28px rgba(13,36,64,.1);transform:translateY(-3px)}
+.card.feature{grid-column:1/-1;border-left:4px solid var(--accent)}
+.meta{font-size:12.5px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.card h3{font-size:17px;color:var(--navy);margin-bottom:8px;line-height:1.4}
+.card p{font-size:14.5px;color:#46525f;flex:1}
+.tags{margin-top:12px}
+.tag{display:inline-block;font-size:12px;padding:4px 10px;border-radius:20px;background:#eef2f7;color:var(--navy2);margin:6px 6px 0 0;font-weight:500}
+.link{margin-top:14px;font-size:14px;font-weight:600;color:var(--navy2)}
+.link:hover{color:var(--accent)}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.skills .card h3{font-size:15px;text-transform:uppercase;letter-spacing:.6px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:20px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}aside{position:relative;height:auto}main{padding:32px 20px}}
+</style>
 </head>
-
 <body>
+<div class="layout">
+<aside>
+ <div class="mono">DR</div>
+ <h1>Deekshith R</h1>
+ <div class="role">Assistant Professor<br>Information Science &amp; Engineering<br>GM University, Davanagere</div>
+ <nav>
+  <a href="#research"><i class="fa-solid fa-flask"></i> Research</a>
+  <a href="#projects"><i class="fa-solid fa-diagram-project"></i> Academic Projects</a>
+  <a href="#web"><i class="fa-solid fa-globe"></i> Web Projects</a>
+  <a href="#skills"><i class="fa-solid fa-layer-group"></i> Skills</a>
+  <a href="https://deekshith-r.github.io/"><i class="fa-solid fa-house"></i> Main Website</a>
+ </nav>
+ <div class="social">
+  <a href="https://www.linkedin.com/in/deekshith-r-008176207/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+  <a href="https://github.com/deekshith-r" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+  <a href="mailto:deekshithr2002@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+ </div>
+</aside>
+<main>
+ <section id="research">
+  <h2>Research</h2>
+  <p class="intro">Edge AI for precision agriculture and AI-driven mobility systems.</p>
+  <div class="cards">
+   <div class="card feature">
+    <div class="meta">Journal Article &middot; IJERT Vol. 15, Issue 11, Nov 2026</div>
+    <h3>Edge AI for Autonomous Agricultural Drone Data Processing: Onboard Real-Time MobileNetV3 Inference with RPLiDAR Sensor Fusion for Instant In-Flight Crop Health Monitoring</h3>
+    <p>Deekshith R, Pooja M V. An Edge AI drone framework that performs machine learning inference, LiDAR processing, sensor fusion and health reporting on the drone itself, in real time.</p>
+    <div class="tags"><span class="tag">Edge AI</span><span class="tag">MobileNetV3</span><span class="tag">RPLiDAR</span><span class="tag">Sensor Fusion</span><span class="tag">UAV</span></div>
+    <a class="link" href="https://doi.org/10.5281/zenodo.24305974" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> DOI: 10.5281/zenodo.24305974</a>
+   </div>
+   <div class="card">
+    <div class="meta">M.Tech Project &middot; GM University</div>
+    <h3>Autonomous Agricultural Drone for Real-Time Crop Health Assessment</h3>
+    <p>Deep learning and sensor fusion for crop health and disease classification of paddy, maize, coconut, sugarcane and arecanut.</p>
+    <div class="tags"><span class="tag">Deep Learning</span><span class="tag">Flask</span><span class="tag">Three.js</span></div>
+   </div>
+   <div class="card">
+    <div class="meta">Internship &middot; SGTB Solutions Pvt. Ltd.</div>
+    <h3>VisionRouteX: AI-Powered Smart Mobility Platform</h3>
+    <p>Phase 1 of an AI-powered smart mobility platform, completed as the M.Tech internship project.</p>
+    <div class="tags"><span class="tag">Artificial Intelligence</span><span class="tag">Smart Mobility</span></div>
+   </div>
+  </div>
+ </section>
 
-  <!-- ======= Mobile nav toggle button ======= -->
-  <i class="bi bi-list mobile-nav-toggle d-xl-none"></i>
+ <section id="projects">
+  <h2>Academic Projects</h2>
+  <p class="intro">Projects completed during the B.E. in Artificial Intelligence and Machine Learning.</p>
+  <div class="cards">
+   <div class="card">
+    <div class="meta">Machine Learning</div>
+    <h3>Stock Price Prediction</h3>
+    <p>Forecasting stock prices with LSTM and random forest models.</p>
+    <div class="tags"><span class="tag">Python</span><span class="tag">LSTM</span></div>
+   </div>
+   <div class="card">
+    <div class="meta">Computer Vision</div>
+    <h3>Attendance Marking System</h3>
+    <p>Face detection and identification with digital image processing to mark attendance.</p>
+    <div class="tags"><span class="tag">Image Processing</span><span class="tag">Python</span></div>
+   </div>
+   <div class="card">
+    <div class="meta">Python</div>
+    <h3>Library Management System</h3>
+    <p>Automates library operations, including book borrowing, returns and resource management.</p>
+    <a class="link" href="https://github.com/deekshith-r/Library-Management-System" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View code</a>
+   </div>
+   <div class="card">
+    <div class="meta">Web &amp; Database</div>
+    <h3>Criminal Record Management System</h3>
+    <p>Web application to maintain records, built with HTML, CSS, PHP and MySQL.</p>
+    <div class="tags"><span class="tag">PHP</span><span class="tag">MySQL</span></div>
+   </div>
+   <div class="card">
+    <div class="meta">Python</div>
+    <h3>Password Generator</h3>
+    <p>Generates random, secure passwords.</p>
+    <a class="link" href="https://github.com/deekshith-r/Password-Generator-" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View code</a>
+   </div>
+  </div>
+ </section>
 
-  <!-- ======= Header ======= -->
-  <header id="header">
-    <div class="d-flex flex-column">
-      <div class="profile">
-        <img src="assets/img/em2.png" alt="" class="img-fluid rounded-circle">
-        <h1 class="text-light"><a href="index.html">Deekshith R</a></h1>
-        <div class="social-links mt-3 text-center">
-          <a href="https://github.com/deekshith-r" class="facebook"><i class="fa-brands fa-github"></i></i></a>
-          <a href="https://www.instagram.com/d_b__official/" class="instagram"><i class="fa-brands fa-instagram"></i></a>
-          <a href="https://www.linkedin.com/in/deekshith-r-008176207/" class="linkedin"><i class="fa-brands fa-linkedin"></i></a>
-          <a href="https://deekshith-r.github.io/"  class="linkedin"><i class="fa-solid fa-user"></i></a>
-        </div>
-      </div>
-      <nav id="navbar" class="nav-menu navbar">
-        <ul>
-          <li><a href="#about" class="nav-link scrollto"> <span>Mini Projects </span></a></li>
-          <li><a href="#hg" class="nav-link scrollto"> <span>On-Going Projects</span></a></li>
-          <li><a href="#certi" class="nav-link scrollto"><span>Certifications</span></a></li>
-          <li><a href="#skills" class="nav-link scrollto"> <span>Languages</span></a></li>
-          <li><a href="#tools" class="nav-link scrollto"> <span>Tools</span></a></li>
-        </ul>
-      </nav><!-- .nav-menu -->
-    </div>
-  </header><!-- End Header -->
+ <section id="web">
+  <h2>Web Projects</h2>
+  <div class="cards">
+   <div class="card"><div class="meta">HTML / CSS / JS</div><h3>Personal Website</h3><p>Academic portfolio website.</p><a class="link" href="https://deekshith-r.github.io/"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open</a></div>
+   <div class="card"><div class="meta">HTML / CSS</div><h3>Profile Card</h3><p>Responsive digital profile card.</p><a class="link" href="https://deekshith-r.github.io/profilecard.github.io/"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open</a></div>
+   <div class="card"><div class="meta">HTML / CSS / JS</div><h3>Calculator</h3><p>Browser-based calculator.</p><a class="link" href="https://deekshith-r.github.io/Calculator/"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open</a></div>
+   <div class="card"><div class="meta">HTML / CSS</div><h3>Login Form</h3><p>Animated login form interface.</p><a class="link" href="https://deekshith-r.github.io/Loginform/"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open</a></div>
+   <div class="card"><div class="meta">HTML / CSS / JS</div><h3>Timer</h3><p>Countdown timer application.</p><a class="link" href="https://deekshith-r.github.io/Timer/"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open</a></div>
+  </div>
+ </section>
 
-  
-  <main id="main">
-    <section id="about" class="about">
-
-        <div class="container">
-
-            <div class="section-title">
-                <h2>Mini Projects</h2>
-                
-
-
-                <div class="row">
-                    <div class="col-lg-0">
-                        <ul>
-                            <br>
-                            <a href="https://deekshith-r.github.io/"> <strong>01. Personal Website <i class="fa-solid fa-up-right-from-square"></i></strong></a>
-                            </br>
-                            <span class="fst-italic">My Personal Website bulit using HTML/CSS/Javascript. </span>
-                            <br>
-                            <a href="https://deekshith-r.github.io/profilecard.github.io/"> <strong>02. Profile Card <i class="fa-solid fa-up-right-from-square"></i></strong>
-                            </a>
-                            </br><span class="fst-italic">My Profile Card bulit using HTML/CSS/Javascript.</span>
-                            <br>
-                            <a href="https://github.com/deekshith-r/Library-Management-System"> <strong>03. Library Management System <i class="fa-solid fa-up-right-from-square"></i></i></strong>
-                            </a>
-                            </br><span class="fst-italic">An Python automated library operations, Including book borrowing and returning management to enhance efficiency and access to information.</span>
-                            <br>
-                            <a href="#"  > <strong>04. Criminal Record Management System <i class="fa-solid fa-up-right-from-square"></i></strong>
-                            </a>
-                            </br><span class="fst-italic">Developed an online web application to preserve records of arrested criminals, utilizing HTML, CSS, PHP, and MySql for database management.</span>
-                            <br>
-                            <a href="https://github.com/deekshith-r/Password-Generator-"> <strong>05. Password Generator <i class="fa-solid fa-up-right-from-square"></i></strong>
-                            </a>
-                            </br><span class="fst-italic">A Password generator using Python, which randomly generates passwords. </span>
-                            <br>
-                            <a href="https://deekshith-r.github.io/Loginform/?email=&password=&submit=Continue"> <strong>06. Login Form <i class="fa-solid fa-up-right-from-square"></i></strong>
-                            </a>
-                            </br><span class="fst-italic">Animated Login Form Using HTML/CSS.</span>
-                           
-                           
-                            <br>
-                            <a href="https://deekshith-r.github.io/Calculator/"> <strong>07. Calculator <i class="fa-solid fa-up-right-from-square"></i></i></strong></a>
-                            </br>
-                            <span class="fst-italic">Attractive Calculator bulit using HTML/CSS/Javascript. </span>
-                            <br>
-                            <a href="https://deekshith-r.github.io/Timer/"> <strong>08. Timer <i class="fa-solid fa-up-right-from-square"></i></strong></a>
-                            </br>
-                            <span class="fst-italic">Creative Timer. </span>
-                            <br>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-        </div>
-        
-        </div>
-    </section>
-    <!-- End Project section Section -->
-    <section id="hg" class="about">
-
-        <div class="container">
-
-            <div class="section-title">
-                <h2>On-Going Projects</h2>
-                <div class="row">
-                    <div class="col-lg">
-                        <ul>
-                            <br>
-                            <a href="#" ><strong>01. Notes Wizard</strong>
-                            </a>
-                            </br><span class="fst-italic">Notes Wizard project, aiding students in accessing and sharing notes effectively (Under Development).</span>
-                            <br>
-                            <br>
-                            <a href="#"> <strong>02. Attendance Marking Sytem</strong>
-                            </a>
-                            </br><span class="fst-italic">This project uses Digital Image Processing with pre-trained datasets for marking the Attendance (Under Development). </span>
-                            <br>
-                            <br>
-                            <a href="#"> <strong>03. Stock Price Prediction</strong>
-                            </a>
-                            </br><span class="fst-italic">Stock price prediction using LSTM & RF classifier for accurate forecasts. (Under Development). </span>
-                            <br>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-        </div>
-
-        </div>
-    </section>
-    <section id="certi" class="about">
-
-        <div class="container">
-
-            <div class="section-title">
-                <h2>Certifications</h2>
-
-                <div class="row">
-                    <div class="col-lg-0">
-                        <ul>
-                            <br>
-                            <a href="https://www.linkedin.com/in/deekshith-r-008176207/details/certifications/"> <strong>Click here to view Certificates <i class="fa-solid fa-up-right-from-square"></i></strong>
-                            </a>
-                            </br><span class="fst-italic"></span>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-        </div>
-
-        </div>
-    </section>
-
-    <!-- ======= Facts Section ======= -->
-
-
-    <!-- ======= Skills Section ======= -->
-    <section id="skills" class="skills section-bg">
-        <div class="container">
-
-            <div class="section-title">
-                <h2>Languages</h2>
-                <p></p>
-            </div>
-
-            <div class="row skills-content">
-
-                <div class="col-lg-6" data-aos="fade-up">
-
-                    <div class="progress">
-                        <span class="skill">PYTHON <i class="val">60%</i></span>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                    </div>
-
-                    <div class="progress">
-                        <span class="skill">CSS <i class="val">50%</i></span>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                    </div>
-                    <div class="progress">
-                        <span class="skill">HTMl<i class="val">60%</i></span>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                    </div>
-                    <div class="progress">
-                        <span class="skill">DBMS<i class="val">50%</i></span>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-    </section>
-    <!-- End Skills Section -->
-
-
-    <!-- ======= tools Section ======= -->
-    <section id="tools" class="skills section-bg">
-        <div class="container">
-
-            <div class="section-title">
-                <h2>Tools</h2>
-                <p></p>
-            </div>
-
-            <div class="row skills-content">
-
-                <div class="col-lg-6" data-aos="fade-up">
-
-                    <div class="progress">
-                        <span class="skill">Canva <i class="val">85%</i></span>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar" role="progressbar" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                    </div>
-
-                    <div class="progress">
-                        <span class="skill">Visual Studio Code<i class="val">65%</i></span>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar" role="progressbar" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                    </div>
-                    <div class="progress">
-                        <span class="skill">IDLE-Python<i class="val">80%</i></span>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                    </div>
-                    <div class="progress">
-                        <span class="skill">My-SQL<i class="val">75%</i></span>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                    </div>
-                    <div class="progress">
-                        <span class="skill">Adobe-Lightroom<i class="val">80%</i></span>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                    </div> 
-                    <div class="progress">
-                        <span class="skill">Figma<i class="val">60%</i></span>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                    </div>                    
-                </div>
-
-            </div>
-
-        </div>
-    </section>
-    <!-- End tools Section -->
-
+ <section id="skills">
+  <h2>Skills</h2>
+  <div class="skills">
+   <div class="card"><h3>AI &amp; Data</h3><div class="tags"><span class="tag">Edge AI</span><span class="tag">Deep Learning</span><span class="tag">Computer Vision</span><span class="tag">Machine Learning</span><span class="tag">Data Mining</span></div></div>
+   <div class="card"><h3>Data Engineering</h3><div class="tags"><span class="tag">Apache Spark</span><span class="tag">ETL Pipelines</span><span class="tag">SQL</span><span class="tag">Big Data Analytics</span></div></div>
+   <div class="card"><h3>Systems</h3><div class="tags"><span class="tag">Computer Networks</span><span class="tag">Network Simulation</span><span class="tag">File Structures</span><span class="tag">Data Structures</span></div></div>
+   <div class="card"><h3>Programming</h3><div class="tags"><span class="tag">Python</span><span class="tag">C / C++</span><span class="tag">Flask</span><span class="tag">HTML / CSS / JS</span></div></div>
+  </div>
+ </section>
+ <footer>&copy; <span id="yr"></span> Deekshith R &middot; GM University, Davanagere</footer>
 </main>
-<!-- End #main -->
-
-<!-- ======= Footer ======= -->
-<footer id="footer">
-    <div class="container">
-
-        <div class="credits">
-
-        Designed by <a href="https://www.linkedin.com/in/deekshith-r-008176207/">Deekshith R</a>
-
-        </div>
-    </div>
-</footer>
-<!-- End  Footer -->
-
-<a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
-
-<!-- Vendor JS Files -->
-<script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
-<script src="assets/vendor/aos/aos.js"></script>
-<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
-<script src="assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
-<script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
-<script src="assets/vendor/typed.js/typed.min.js"></script>
-<script src="assets/vendor/waypoints/noframework.waypoints.js"></script>
-<script src="assets/vendor/php-email-form/validate.js"></script>
-
-<!-- Template Main JS File -->
-<script src="assets/js/main.js"></script>
-
+</div>
+<script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
 </body>
-
 </html>
